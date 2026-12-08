@@ -1,0 +1,337 @@
+{
+ "arrays": {
+  "crop": {
+   "file": "crop.bin",
+   "dtype": "uint8",
+   "shape": [
+    64,
+    96,
+    3
+   ]
+  },
+  "psf_motion_15_0": {
+   "file": "psf_motion_15_0.bin",
+   "dtype": "float64",
+   "shape": [
+    15,
+    15
+   ]
+  },
+  "psf_motion_15_30": {
+   "file": "psf_motion_15_30.bin",
+   "dtype": "float64",
+   "shape": [
+    15,
+    15
+   ]
+  },
+  "psf_motion_9_-45": {
+   "file": "psf_motion_9_-45.bin",
+   "dtype": "float64",
+   "shape": [
+    9,
+    9
+   ]
+  },
+  "psf_motion_7.5_90": {
+   "file": "psf_motion_7.5_90.bin",
+   "dtype": "float64",
+   "shape": [
+    9,
+    9
+   ]
+  },
+  "psf_motion_21.3_17": {
+   "file": "psf_motion_21.3_17.bin",
+   "dtype": "float64",
+   "shape": [
+    23,
+    23
+   ]
+  },
+  "psf_motion_2_60": {
+   "file": "psf_motion_2_60.bin",
+   "dtype": "float64",
+   "shape": [
+    3,
+    3
+   ]
+  },
+  "psf_motion_0.5_0": {
+   "file": "psf_motion_0.5_0.bin",
+   "dtype": "float64",
+   "shape": [
+    3,
+    3
+   ]
+  },
+  "psf_gaussian_2": {
+   "file": "psf_gaussian_2.bin",
+   "dtype": "float64",
+   "shape": [
+    13,
+    13
+   ]
+  },
+  "psf_gaussian_0.7": {
+   "file": "psf_gaussian_0.7.bin",
+   "dtype": "float64",
+   "shape": [
+    7,
+    7
+   ]
+  },
+  "blur_motion": {
+   "file": "blur_motion.bin",
+   "dtype": "uint8",
+   "shape": [
+    64,
+    96,
+    3
+   ]
+  },
+  "blur_gaussian": {
+   "file": "blur_gaussian.bin",
+   "dtype": "uint8",
+   "shape": [
+    64,
+    96,
+    3
+   ]
+  },
+  "solver_input": {
+   "file": "solver_input.bin",
+   "dtype": "float32",
+   "shape": [
+    90,
+    120
+   ]
+  },
+  "solver_wiener": {
+   "file": "solver_wiener.bin",
+   "dtype": "float32",
+   "shape": [
+    90,
+    120
+   ]
+  },
+  "solver_tikhonov": {
+   "file": "solver_tikhonov.bin",
+   "dtype": "float32",
+   "shape": [
+    90,
+    120
+   ]
+  },
+  "solver_rl": {
+   "file": "solver_rl.bin",
+   "dtype": "float32",
+   "shape": [
+    90,
+    120
+   ]
+  },
+  "deblur_wiener": {
+   "file": "deblur_wiener.bin",
+   "dtype": "uint8",
+   "shape": [
+    64,
+    96,
+    3
+   ]
+  },
+  "deblur_tikhonov": {
+   "file": "deblur_tikhonov.bin",
+   "dtype": "uint8",
+   "shape": [
+    64,
+    96,
+    3
+   ]
+  },
+  "deblur_rl": {
+   "file": "deblur_rl.bin",
+   "dtype": "uint8",
+   "shape": [
+    64,
+    96,
+    3
+   ]
+  },
+  "deblur_gaussian_wiener": {
+   "file": "deblur_gaussian_wiener.bin",
+   "dtype": "uint8",
+   "shape": [
+    64,
+    96,
+    3
+   ]
+  },
+  "deblur_sharpen": {
+   "file": "deblur_sharpen.bin",
+   "dtype": "uint8",
+   "shape": [
+    64,
+    96,
+    3
+   ]
+  },
+  "deblur_maxside": {
+   "file": "deblur_maxside.bin",
+   "dtype": "uint8",
+   "shape": [
+    32,
+    48,
+    3
+   ]
+  },
+  "resize_48": {
+   "file": "resize_48.bin",
+   "dtype": "uint8",
+   "shape": [
+    32,
+    48,
+    3
+   ]
+  },
+  "estimate_input": {
+   "file": "estimate_input.bin",
+   "dtype": "uint8",
+   "shape": [
+    160,
+    240,
+    3
+   ]
+  },
+  "estimate_gaussian_input": {
+   "file": "estimate_gaussian_input.bin",
+   "dtype": "uint8",
+   "shape": [
+    160,
+    240,
+    3
+   ]
+  }
+ },
+ "cases": {
+  "psf_motion_15_0": {
+   "kind": "motion",
+   "size": 15,
+   "angle": 0
+  },
+  "psf_motion_15_30": {
+   "kind": "motion",
+   "size": 15,
+   "angle": 30
+  },
+  "psf_motion_9_-45": {
+   "kind": "motion",
+   "size": 9,
+   "angle": -45
+  },
+  "psf_motion_7.5_90": {
+   "kind": "motion",
+   "size": 7.5,
+   "angle": 90
+  },
+  "psf_motion_21.3_17": {
+   "kind": "motion",
+   "size": 21.3,
+   "angle": 17
+  },
+  "psf_motion_2_60": {
+   "kind": "motion",
+   "size": 2,
+   "angle": 60
+  },
+  "psf_motion_0.5_0": {
+   "kind": "motion",
+   "size": 0.5,
+   "angle": 0
+  },
+  "psf_gaussian_2": {
+   "kind": "gaussian",
+   "size": 2,
+   "angle": 0
+  },
+  "psf_gaussian_0.7": {
+   "kind": "gaussian",
+   "size": 0.7,
+   "angle": 0
+  },
+  "blur_motion": {
+   "kind": "motion",
+   "size": 9,
+   "angle": 30
+  },
+  "blur_gaussian": {
+   "kind": "gaussian",
+   "size": 1.5,
+   "angle": 0
+  },
+  "solver": {
+   "kind": "motion",
+   "size": 9,
+   "angle": 30,
+   "wiener": 0.01,
+   "tikhonov": 0.005,
+   "iterations": 30
+  },
+  "deblur_wiener": {
+   "kind": "motion",
+   "size": 9,
+   "angle": 30,
+   "method": "wiener",
+   "strength": 0.01
+  },
+  "deblur_tikhonov": {
+   "kind": "motion",
+   "size": 9,
+   "angle": 30,
+   "method": "tikhonov",
+   "strength": 0.005
+  },
+  "deblur_rl": {
+   "kind": "motion",
+   "size": 9,
+   "angle": 30,
+   "method": "rl",
+   "iters": 30
+  },
+  "deblur_gaussian_wiener": {
+   "kind": "gaussian",
+   "size": 1.5,
+   "angle": 0,
+   "method": "wiener",
+   "strength": 0.005
+  },
+  "deblur_sharpen": {
+   "kind": "motion",
+   "size": 9,
+   "angle": 30,
+   "method": "wiener",
+   "strength": 0.01,
+   "sharpen": 80
+  },
+  "deblur_maxside": {
+   "kind": "motion",
+   "size": 9,
+   "angle": 30,
+   "method": "wiener",
+   "strength": 0.01,
+   "max_side": 48
+  },
+  "estimate": {
+   "kind": "motion",
+   "size": 31.0,
+   "angle": 2.5,
+   "confidence": 0.6
+  },
+  "estimate_gaussian": {
+   "kind": "motion",
+   "size": 9.0,
+   "angle": -6.8,
+   "confidence": 0.82
+  }
+ }
+}
