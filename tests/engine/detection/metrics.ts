@@ -39,7 +39,9 @@ export function loadAll(): Map<string, RgbaImage> {
   return images;
 }
 
-export function run(est: Estimator): Row[] {
+/** Runs an estimator over the main set, or over `set` when given. */
+export function run(est: Estimator, set?: DetectionCase[]): Row[] {
+  if (set) return set.map((c) => ({ c, e: est(loadCase(c)) }));
   const imgs = loadAll();
   return cases.map((c) => ({ c, e: est(imgs.get(c.file)!) }));
 }

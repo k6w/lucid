@@ -813,5 +813,115 @@
    "noise": 0.02,
    "jpeg": 0
   }
+ ],
+ "fullres": [
+  {
+   "file": "full_sign_gaussian_2_q95.png",
+   "source": "sign",
+   "kind": "gaussian",
+   "size": 2,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_sign_gaussian_3_q95.png",
+   "source": "sign",
+   "kind": "gaussian",
+   "size": 3,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_sign_gaussian_4_q95.png",
+   "source": "sign",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_sign_gaussian_5_q95.png",
+   "source": "sign",
+   "kind": "gaussian",
+   "size": 5,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_sign_gaussian_6_q95.png",
+   "source": "sign",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_sign_sharp_q95.png",
+   "source": "sign",
+   "kind": "none",
+   "size": 0,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_police_gaussian_2_q95.png",
+   "source": "police",
+   "kind": "gaussian",
+   "size": 2,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_police_gaussian_4_q95.png",
+   "source": "police",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_police_gaussian_6_q95.png",
+   "source": "police",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_cafe_gaussian_2_q95.png",
+   "source": "cafe",
+   "kind": "gaussian",
+   "size": 2,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_cafe_gaussian_4_q95.png",
+   "source": "cafe",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  },
+  {
+   "file": "full_cafe_gaussian_6_q95.png",
+   "source": "cafe",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.001,
+   "jpeg": 95
+  }
  ]
 }

@@ -78,7 +78,7 @@ On a 90-image evaluation set built from the sample photographs:
 | Focus blur size error, median | 2.5% |
 | Sharp images flagged as blurred | 0% |
 
-These figures are for synthetic blur applied to small crops of real photographs. Blur from an actual camera is messier and will be estimated less accurately. On the three full-size sample photographs, both motion blurs are read to within 0.5 px and 1°, while the focus-blurred street sign is identified correctly but its size is read as σ 2 px against a true σ 4 px. Treat a detected value as a starting point and fine-tune it by eye.
+These figures are for synthetic blur applied to small crops of real photographs. Blur from an actual camera is messier and will be estimated less accurately. On the three full-size sample photographs, the two motion blurs are read to within 0.5 px and 1°, and the focus-blurred street sign is read as σ 4.0 px against a true σ 4 px. Treat a detected value as a starting point and fine-tune it by eye.
 
 ## What it cannot do
 

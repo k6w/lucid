@@ -138,49 +138,83 @@ export function sectorRatio(s: Spectrum): number {
   return hi / Math.max(lo, 1e-3);
 }
 
+/** Spectral fall-off exponent of natural images: power goes roughly as 1/f^2 to 1/f^2.4. */
+const ALPHA = 2.3;
+
 /**
- * Gaussian sigma from the radial fall-off: log(P(f) - floor) ~ c - alpha log f - 4 pi^2 sigma^2 f^2
- * with alpha fixed at 2.3 (natural images fall off roughly as 1/f^2 to 1/f^2.4 in power).
- * Subtracting the noise floor first matters: without it the fit flattens and sigma reads low.
+ * Gaussian sigma from the radial power profile, fitted as
+ *   P(f) = A f^-alpha exp(-4 pi^2 sigma^2 f^2) + N
+ * with the noise level N a free parameter. Taking the floor from the highest frequencies instead
+ * fails on JPEGs: compression removes the top of the spectrum, so the floor reads several times
+ * too low, the noise plateau below it is fitted as signal, and sigma comes out about half the
+ * truth (a sigma 4 sample saved at quality 95 read 1.9). For each sigma on a grid, A and N are
+ * a weighted linear least-squares fit (relative error, so every decade counts alike); the
+ * sigma with the smallest residual wins. Frequencies above 0.4 cycles/px, where JPEG cuts in,
+ * are left out.
  */
-export function fitGaussianSigma(s: Spectrum): { sigma: number; points: number } {
-  const { T, wc, P, ky, noise } = s;
-  const half = T >> 1;
-  const sums = new Float64Array(half);
-  const counts = new Float64Array(half);
+export function fitGaussianSigma(s: Spectrum): { sigma: number; noise: number } {
+  const { T, wc, P, ky } = s;
+  const top = Math.floor(0.4 * T);
+  const sums = new Float64Array(top + 1);
+  const counts = new Float64Array(top + 1);
   for (let y = 0; y < T; y++) {
     for (let x = 0; x < wc; x++) {
       const b = Math.round(Math.hypot(ky[y]!, x));
-      if (b < half) {
+      if (b <= top) {
         sums[b]! += P[y * wc + x]!;
         counts[b]! += 1;
       }
     }
   }
-  const xs: number[] = [];
-  const ys: number[] = [];
-  for (let r = 2; r < half; r++) {
+  const fs: number[] = [];
+  const ps: number[] = [];
+  for (let r = 2; r <= top; r++) {
     const p = sums[r]! / Math.max(counts[r]!, 1);
-    if (p <= noise * 4) continue;
-    const f = r / T;
-    xs.push(f * f);
-    ys.push(Math.log(p - noise) + 2.3 * Math.log(f));
+    if (p > 0) {
+      fs.push(r / T);
+      ps.push(p);
+    }
   }
-  if (xs.length < 3) {
-    // Almost nothing above the floor: a heavy blur. The last frequency with signal still bounds
-    // sigma: exp(-4 pi^2 sigma^2 f^2) has fallen by about e^-3 there.
-    const f = Math.max(2, s.rmax) / T;
-    return { sigma: Math.sqrt(3 / (4 * Math.PI ** 2 * f * f)), points: xs.length };
+  const n = fs.length;
+  if (n < 4) return { sigma: 0, noise: s.noise };
+  const w = ps.map((p) => 1 / (p * p));
+  const base = fs.map((f) => f ** -ALPHA);
+  const g = new Float64Array(n);
+  const fitAt = (sigma: number): { err: number; N: number } => {
+    const k = 4 * Math.PI ** 2 * sigma * sigma;
+    for (let i = 0; i < n; i++) g[i] = base[i]! * Math.exp(-k * fs[i]! * fs[i]!);
+    // weighted normal equations for P ~ A g + N
+    let sgg = 0, sg = 0, s1 = 0, sgp = 0, sp = 0;
+    for (let i = 0; i < n; i++) {
+      const wi = w[i]!;
+      sgg += wi * g[i]! * g[i]!;
+      sg += wi * g[i]!;
+      s1 += wi;
+      sgp += wi * g[i]! * ps[i]!;
+      sp += wi * ps[i]!;
+    }
+    const det = sgg * s1 - sg * sg;
+    let A = det > 0 ? (sgp * s1 - sg * sp) / det : 0;
+    let N = det > 0 ? (sgg * sp - sg * sgp) / det : 0;
+    if (N < 0 || !(det > 0)) {
+      N = 0;
+      A = sgp / sgg;
+    }
+    if (A <= 0) return { err: Infinity, N };
+    let err = 0;
+    for (let i = 0; i < n; i++) err += w[i]! * (ps[i]! - A * g[i]! - N) ** 2;
+    return { err, N };
+  };
+  let best = { sigma: 0, err: Infinity, N: 0 };
+  for (let sigma = 0; sigma <= 16; sigma += 0.1) {
+    const r = fitAt(sigma);
+    if (r.err < best.err) best = { sigma, err: r.err, N: r.N };
   }
-  const n = xs.length;
-  const mx = xs.reduce((a, b) => a + b, 0) / n;
-  const my = ys.reduce((a, b) => a + b, 0) / n;
-  let sxy = 0;
-  let sxx = 0;
-  for (let i = 0; i < n; i++) {
-    sxy += (xs[i]! - mx) * (ys[i]! - my);
-    sxx += (xs[i]! - mx) ** 2;
+  // finer pass around the grid optimum
+  const s0 = best.sigma;
+  for (let sigma = Math.max(0, s0 - 0.1); sigma <= s0 + 0.1 + 1e-9; sigma += 0.01) {
+    const r = fitAt(sigma);
+    if (r.err < best.err) best = { sigma, err: r.err, N: r.N };
   }
-  const b = sxx > 0 ? sxy / sxx : 0;
-  return { sigma: Math.sqrt(Math.max(-b, 0) / (4 * Math.PI ** 2)), points: n };
+  return { sigma: best.sigma, noise: best.N };
 }

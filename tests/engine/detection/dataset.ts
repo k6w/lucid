@@ -22,7 +22,11 @@ export interface DetectionCase {
   jpeg: number;
 }
 
-export const cases: DetectionCase[] = JSON.parse(readFileSync(DIR + 'manifest.json', 'utf8')).cases;
+const manifest = JSON.parse(readFileSync(DIR + 'manifest.json', 'utf8'));
+/** The main set: 256 px crops of the half-size photos. */
+export const cases: DetectionCase[] = manifest.cases;
+/** Central 512 px patches of full-size photos blurred and saved as JPEG q95, like the bundled samples. */
+export const fullresCases: DetectionCase[] = manifest.fullres;
 
 /** Minimal PNG decoder: 8-bit greyscale, non-interlaced (what Pillow writes for mode L). */
 export function decodeGreyPng(buf: Uint8Array): { width: number; height: number; pixels: Uint8Array } {
