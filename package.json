@@ -1,0 +1,19 @@
+{
+  "name": "lucid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deblur photographs in the browser: Wiener, Richardson-Lucy and Tikhonov deconvolution.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
