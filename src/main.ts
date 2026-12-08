@@ -9,6 +9,11 @@ import { createAppContext } from './app/app-context';
 import type { FeatureMount } from './app/context';
 import { createSession } from './app/session';
 import { exportName, SAMPLES, type StudioState } from './app/state';
+import { browserStorage, loadSettings, pickSettings, saveSettings } from './app/settings';
+import { createJobView } from './ui/job';
+import { createMoreMenu } from './ui/more-menu';
+import { createShortcutSheet } from './ui/shortcut-sheet';
+import { registerServiceWorker } from './pwa/register';
 import { createControls, bindSegment, setSegment } from './ui/controls';
 import { byId } from './ui/dom';
 import { createFilmstrip } from './ui/filmstrip';
@@ -17,7 +22,8 @@ import { decodeImage, downloadBlob, encodePng } from './ui/image-io';
 import { bindImageLoading, fetchSample } from './ui/image-loading';
 import { isStudio, startRouter, type Route } from './ui/router';
 import { createToast } from './ui/toast';
-import { createViewer } from './ui/viewer';
+import { createViewer, isTextEntry } from './ui/viewer';
+import { shortcutFor } from './app/shortcuts';
 import { mount as mountRegion } from './features/region';
 import { mount as mountBatch } from './features/batch';
 import { mount as mountReport } from './features/report';
@@ -32,6 +38,14 @@ const setStatus = (text: string, working = false) => {
 };
 
 const session = createSession({ engine, decode: decodeImage, encode: encodePng, toast, status: setStatus });
+
+/* ── remembered engine settings (numbers only, never images) ── */
+const storage = browserStorage();
+{
+  const { live, ...params } = loadSettings(storage);
+  if (Object.keys(params).length) session.setParams(params);
+  if (live === false) session.setLive(false);
+}
 const viewer = createViewer(() => isStudio());
 
 /* ── routing ── */
@@ -53,11 +67,46 @@ function onRoute(route: Route) {
 const controls = createControls({
   onParams: (patch) => session.setParams(patch),
   onLive: (on) => session.setLive(on),
+  onReset: () => session.resetSettings(),
 });
 const modeSeg = byId('modeSeg');
 bindSegment(modeSeg, (v) => session.setMode(v as ViewMode));
+const more = createMoreMenu(byId('more'), byId('moreBtn', HTMLButtonElement), byId('moreMenu'));
+const sheet = createShortcutSheet(byId('keys', HTMLDialogElement), byId('keysList'), byId('keysClose'));
 byId('fit').addEventListener('click', viewer.fit);
 byId('z100').addEventListener('click', viewer.actualSize);
+byId('mFit').addEventListener('click', viewer.fit);
+byId('mZ100').addEventListener('click', viewer.actualSize);
+byId('help').addEventListener('click', () => sheet.open());
+const job = createJobView({
+  run: byId('run', HTMLButtonElement),
+  box: byId('job'),
+  pct: byId('jobPct'),
+  time: byId('jobTime'),
+  left: byId('jobLeft'),
+  bar: byId('jobBar'),
+  cancel: byId('cancel', HTMLButtonElement),
+  onCancel: () => session.cancelRender(),
+});
+
+/* ── shell keys: "?" for the sheet, Esc to cancel a render or close the menu ── */
+// Capture phase, so Esc that cancels a render does not also clear the region behind it.
+window.addEventListener('keydown', (e) => {
+  // Any open dialog (Report, Batch, this sheet) owns the keyboard; it handles its own Esc.
+  const inDialog = e.target instanceof Element && !!e.target.closest('dialog');
+  if (!isStudio() || document.querySelector('dialog[open]') || inDialog || isTextEntry(e.target)) return;
+  const action = shortcutFor(e);
+  if (action === 'help') {
+    e.preventDefault();
+    more.close();
+    sheet.open();
+  } else if (action === 'escape') {
+    if (more.isOpen()) more.close(true);
+    else if (!session.cancelRender()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, { capture: true });
 const btn = {
   auto: byId('auto', HTMLButtonElement), run: byId('run', HTMLButtonElement),
   sim: byId('sim', HTMLButtonElement), dl: byId('dl', HTMLButtonElement),
@@ -100,7 +149,8 @@ const filmstrip = createFilmstrip(byId('film'), {
   onSelect: (r) => session.selectRecord(r.id),
   onReuse: (r) => void session.reuseRecord(r.id),
 });
-const empty = byId('empty'), hud = byId('hud'), hDim = byId('hDim');
+const empty = byId('empty'), hud = byId('hud'), hDim = byId('hDim'), opening = byId('opening');
+const pick = byId('pick', HTMLButtonElement), stage = byId('stage');
 let originalUrl: string | null = null;
 
 function renderState(s: Readonly<StudioState>, changed: ReadonlySet<keyof StudioState>) {
@@ -113,6 +163,8 @@ function renderState(s: Readonly<StudioState>, changed: ReadonlySet<keyof Studio
     hDim.textContent = `${s.image.pixels.width} × ${s.image.pixels.height}`;
   }
   if (changed.has('image') || changed.has('shown')) {
+    // With nothing rendered there is nothing to compare, so the divider goes.
+    stage.classList.toggle('bare', !s.shown);
     const shown = s.shown?.image ?? s.image?.pixels;
     if (shown) viewer.setResult(shown);
   }
@@ -128,10 +180,18 @@ function renderState(s: Readonly<StudioState>, changed: ReadonlySet<keyof Studio
       activeId: s.shown?.recordId ?? null,
     });
   }
+  if (changed.has('opening')) {
+    opening.hidden = !s.opening;
+    opening.textContent = s.opening ? `Opening ${s.opening}…` : '';
+    pick.disabled = !!s.opening;
+    if (s.opening && s.image) setStatus(`Opening ${s.opening}`, true);
+  }
   btn.auto.disabled = !s.image || s.detecting;
   btn.run.disabled = btn.sim.disabled = !s.image;
   btn.dl.disabled = !s.shown;
   controls.render(s);
+  job.render(s.job);
+  if (changed.has('params') || changed.has('live')) saveSettings(storage, pickSettings(s.params, s.live));
 }
 session.store.subscribe(renderState);
 const initial = session.store.get();
@@ -156,3 +216,5 @@ for (const [name, mount] of features) {
     console.error(`Feature "${name}" failed to mount`, e);
   }
 }
+
+registerServiceWorker();

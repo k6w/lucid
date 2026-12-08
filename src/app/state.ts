@@ -3,7 +3,7 @@ import type { LoadedImage, RenderRecord } from './context';
 
 export type ViewMode = 'split' | 'orig' | 'result';
 /** Where the current kernel came from; shown in the panel header. */
-export type ParamSource = 'Manual' | 'Detected' | 'Sample' | (string & {});
+export type ParamSource = 'Manual' | 'Detected' | 'No blur' | 'Sample' | (string & {});
 
 /** The result currently shown in the viewer. */
 export interface ShownResult {
@@ -26,6 +26,20 @@ export interface StudioState {
   live: boolean;
   /** Blur detection is running. */
   detecting: boolean;
+  /** A full-quality render in progress, or null. Previews never set this. */
+  job: RenderJob | null;
+  /** Detection found no clear blur: the image is left alone until the user sets a kernel. */
+  noBlur: boolean;
+  /** Name of a file being decoded, or null. */
+  opening: string | null;
+}
+
+/** Progress of the running full-quality render. */
+export interface RenderJob {
+  /** 0..1 as reported by the engine. */
+  fraction: number;
+  /** Start time on the session clock (ms). */
+  startedAt: number;
 }
 
 export const HISTORY_LIMIT = 24;
@@ -44,7 +58,66 @@ export const initialState = (): StudioState => ({
   mode: 'split',
   live: true,
   detecting: false,
+  job: null,
+  noBlur: false,
+  opening: null,
 });
+
+/** Below this detection confidence the image is treated as sharp: no kernel is applied. */
+export const LOW_CONFIDENCE = 0.2;
+/** At or above this the match is called strong. */
+export const STRONG_CONFIDENCE = 0.5;
+
+/** Whether a detection result is trustworthy enough to apply and render. */
+export const shouldApplyEstimate = (confidence: number): boolean =>
+  Number.isFinite(confidence) && confidence >= LOW_CONFIDENCE;
+
+export type MatchTone = 'none' | 'weak' | 'strong' | 'neutral';
+
+/** The "Match" readout: what the panel shows next to the kernel, for every way a kernel can arrive. */
+export function matchReadout(s: Pick<StudioState, 'confidence' | 'source' | 'detecting' | 'noBlur' | 'image'>): { text: string; tone: MatchTone; title: string } {
+  if (s.detecting) return { text: 'Measuring…', tone: 'neutral', title: 'Measuring the blur in this image' };
+  if (s.confidence != null) {
+    const pct = `${Math.round(clamp(s.confidence, 0, 1) * 100)}%`;
+    if (s.noBlur || !shouldApplyEstimate(s.confidence))
+      return { text: `None ${pct}`, tone: 'none', title: 'No clear blur found in this image' };
+    if (s.confidence < STRONG_CONFIDENCE) return { text: `Weak ${pct}`, tone: 'weak', title: 'The image only weakly supports this kernel' };
+    return { text: pct, tone: 'strong', title: 'How strongly the image supports this kernel' };
+  }
+  if (s.source === 'Sample') return { text: 'Preset', tone: 'neutral', title: 'Known settings for this sample' };
+  if (!s.image) return { text: '—', tone: 'neutral', title: 'Open an image to measure its blur' };
+  return { text: 'Not measured', tone: 'neutral', title: 'Set by hand. Use Detect blur to measure it' };
+}
+
+/** "42%" for a progress fraction, clamped. */
+export const percent = (fraction: number): string =>
+  `${Math.round(clamp(Number.isFinite(fraction) ? fraction : 0, 0, 1) * 100)}%`;
+
+/** Elapsed time for the progress readout: "0.4 s", "12.3 s", "1:05". */
+export function formatElapsed(ms: number): string {
+  const s = Math.max(0, ms) / 1000;
+  if (s < 60) return `${s.toFixed(1)} s`;
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+}
+
+/**
+ * Seconds left for a render, once there is enough of it to extrapolate from (10% and 2 s in);
+ * null before that.
+ */
+export function remainingMs(job: RenderJob, now: number): number | null {
+  const elapsed = now - job.startedAt;
+  if (job.fraction < 0.1 || elapsed < 2000 || job.fraction >= 1) return null;
+  return (elapsed * (1 - job.fraction)) / job.fraction;
+}
+
+/** "about 20 s left", rounded so it does not flicker. Lower case: it follows the elapsed time. */
+export function formatRemaining(ms: number): string {
+  const s = ms / 1000;
+  if (s < 5) return 'almost done';
+  if (s < 60) return `about ${Math.ceil(s / 5) * 5} s left`;
+  return `about ${Math.round(s / 60)} min left`;
+}
 
 export type SampleName = 'police' | 'sign' | 'cafe';
 

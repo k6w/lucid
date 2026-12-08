@@ -53,9 +53,17 @@ export function drawDial(canvas: HTMLCanvasElement, k: Kernel): void {
   x.restore();
 }
 
-/** Dragging on the dial sets the motion angle. `enabled` is checked per event (focus blur has no angle). */
-export function bindDial(canvas: HTMLCanvasElement, enabled: () => boolean, onAngle: (deg: number) => void): void {
+/**
+ * The dial is a slider for the motion angle: drag on it, or focus it and use the arrow keys
+ * (Shift for 10°, Home/End for the limits). `enabled` is checked per event (focus blur has no angle).
+ */
+export function bindDial(canvas: HTMLCanvasElement, enabled: () => boolean, onAngle: (deg: number) => void, angle: () => number): void {
   let dragging = false;
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'slider');
+  canvas.setAttribute('aria-label', 'Blur angle');
+  canvas.setAttribute('aria-valuemin', '-90');
+  canvas.setAttribute('aria-valuemax', '90');
   const set = (e: PointerEvent) => {
     if (!enabled()) return;
     const r = canvas.getBoundingClientRect();
@@ -69,4 +77,21 @@ export function bindDial(canvas: HTMLCanvasElement, enabled: () => boolean, onAn
   canvas.addEventListener('pointermove', (e) => dragging && set(e));
   canvas.addEventListener('pointerup', () => (dragging = false));
   canvas.addEventListener('pointercancel', () => (dragging = false));
+  canvas.addEventListener('keydown', (e) => {
+    if (!enabled()) return;
+    const step = e.shiftKey ? 10 : 1;
+    const a = angle();
+    let next: number;
+    // Up/Right turn counter-clockwise, matching the drawn angle.
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') next = a + step;
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') next = a - step;
+    else if (e.key === 'PageUp') next = a + 15;
+    else if (e.key === 'PageDown') next = a - 15;
+    else if (e.key === 'Home') next = -90;
+    else if (e.key === 'End') next = 90;
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+    onAngle(Math.max(-90, Math.min(90, next)));
+  });
 }
