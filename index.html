@@ -3,11 +3,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lucid — Deblur photographs</title>
 <meta name="description" content="Reverse motion and focus blur in photographs, entirely in the browser.">
+<meta name="theme-color" content="#141414">
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 </head><body>
 
 <header class="top">
-  <a class="logo" href="#/"><i></i>Lucid</a>
+  <a class="logo" href="#/"><i aria-hidden="true"></i>Lucid</a>
   <nav><a href="#method">Method</a><a href="#samples">Samples</a><a href="#engines">Engines</a></nav>
   <a class="b solid s" id="topCta" href="#/studio">Open studio</a>
 </header>
@@ -73,20 +78,21 @@
     <div class="blk">
       <div class="mono"><span>Blur kernel</span><span id="src">Manual</span></div>
       <div class="kern">
-        <canvas id="dial" width="208" height="208" title="Drag to set the angle"></canvas>
+        <canvas id="dial" width="208" height="208" title="Drag, or use the arrow keys, to set the angle"></canvas>
         <dl class="read"><dt>Type</dt><dd id="rType">Motion</dd><dt>Size</dt><dd id="rSize">15 px</dd><dt>Angle</dt><dd id="rAngle">0°</dd><dt>Match</dt><dd id="rConf">—</dd></dl>
       </div>
-      <div class="f" style="margin-top:18px"><div class="seg" id="kindSeg"><button data-v="motion" class="on">Motion</button><button data-v="gaussian">Focus</button></div></div>
-      <div class="f"><label>Size<input id="sizeN" type="number" min="0.5" max="150" step="0.5"></label><input type="range" id="size" min="1" max="100" step="0.5" value="15"></div>
-      <div class="f" id="angF"><label>Angle<input id="angleN" type="number" min="-90" max="90" step="1"></label><input type="range" id="angle" min="-90" max="90" step="1" value="0"></div>
+      <p class="note" id="noBlur" hidden>No clear blur found, so the image is shown as it is. If you can see blur, set its type, size and angle by hand.</p>
+      <div class="f" style="margin-top:18px"><div class="seg" id="kindSeg" aria-label="Blur type"><button data-v="motion" class="on">Motion</button><button data-v="gaussian">Focus</button></div></div>
+      <div class="f"><label>Size<input id="sizeN" type="number" min="0.5" max="150" step="0.5"></label><input type="range" id="size" aria-label="Size" min="1" max="100" step="0.5" value="15"></div>
+      <div class="f" id="angF"><label>Angle<input id="angleN" type="number" min="-90" max="90" step="1"></label><input type="range" id="angle" aria-label="Angle" min="-90" max="90" step="1" value="0"></div>
       <div class="f"><button class="sb w" id="auto" disabled><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Detect blur</button></div>
     </div>
     <div class="blk">
-      <div class="mono"><span>Engine</span></div>
-      <div class="seg" id="methodSeg"><button data-v="wiener" class="on">Wiener</button><button data-v="rl">R–Lucy</button><button data-v="tikhonov">Tikhonov</button></div>
-      <div class="f" id="strF"><label>Noise suppression<output id="strO"></output></label><input type="range" id="str" min="-5" max="0" step="0.05" value="-2"></div>
-      <div class="f" id="itF" hidden><label>Iterations<output id="itO"></output></label><input type="range" id="iters" min="5" max="150" step="1" value="30"></div>
-      <div class="f"><label>Sharpen<output id="shO"></output></label><input type="range" id="sharpen" min="0" max="200" step="5" value="0"></div>
+      <div class="mono"><span>Engine</span><button class="sb flat" id="resetSettings" type="button" title="Put the engine, noise, iterations and sharpen settings back to their defaults">Reset</button></div>
+      <div class="seg" id="methodSeg" aria-label="Engine"><button data-v="wiener" class="on">Wiener</button><button data-v="rl">R–Lucy</button><button data-v="tikhonov">Tikhonov</button></div>
+      <div class="f" id="strF"><label for="str">Noise suppression<output id="strO"></output></label><input type="range" id="str" min="-5" max="0" step="0.05" value="-2"></div>
+      <div class="f" id="itF" hidden><label for="iters">Iterations<output id="itO"></output></label><input type="range" id="iters" min="5" max="150" step="1" value="30"></div>
+      <div class="f"><label for="sharpen">Sharpen<output id="shO"></output></label><input type="range" id="sharpen" min="0" max="200" step="5" value="0"></div>
     </div>
     <div class="panel-slot" id="panelSlot"></div>
     <div class="blk" style="border-bottom:0">
@@ -96,30 +102,46 @@
     <div class="end">
       <label class="tog"><span>Live preview</span><input type="checkbox" id="live" checked><i></i></label>
       <button class="sb go w" id="run" disabled>Render full quality</button>
+      <div class="job" id="job" hidden>
+        <div class="job-bar" id="jobBar" role="progressbar" aria-label="Full-quality render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <div class="job-row">
+          <div class="job-txt"><span class="job-pct" id="jobPct">Rendering 0%</span><span class="job-meta"><span id="jobTime">0.0 s elapsed</span> <span id="jobLeft"></span></span></div>
+          <button class="sb" id="cancel" type="button" title="Stop this render and keep the current result (Esc)">Cancel</button>
+        </div>
+      </div>
     </div>
   </aside>
 
   <section class="work">
     <div class="bar2">
-      <div class="tabs" id="modeSeg"><button data-v="split" class="on">Compare</button><button data-v="orig">Original</button><button data-v="result">Result</button></div>
+      <div class="tabs" id="modeSeg" aria-label="View"><button data-v="split" class="on">Compare</button><button data-v="orig">Original</button><button data-v="result">Result</button></div>
       <div class="r">
-        <div class="slot" id="toolbarSlot"></div>
-        <span class="zoom" id="hZoom"></span>
-        <button class="sb flat" id="fit" title="Fit to window (F)">Fit</button>
-        <button class="sb flat" id="z100" title="Actual pixels (1)">1:1</button>
-        <span class="sep"></span>
-        <button class="sb flat" id="replace">Open…</button>
-        <button class="sb" id="dl" disabled>Export PNG</button>
+        <span class="zoom" id="hZoom" aria-live="off"></span>
+        <button class="sb flat wide-only" id="fit" title="Fit to window (F)">Fit</button>
+        <button class="sb flat wide-only" id="z100" title="Actual pixels (1)">1:1</button>
+        <div class="more" id="more">
+          <button class="sb flat more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="moreMenu">More<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+          <div class="more-menu" id="moreMenu">
+            <div class="slot" id="toolbarSlot"></div>
+            <button class="sb flat narrow-only" id="mFit" type="button">Fit to window</button>
+            <button class="sb flat narrow-only" id="mZ100" type="button">Actual pixels</button>
+            <span class="sep"></span>
+            <button class="sb flat" id="replace" type="button">Open…</button>
+            <button class="sb flat" id="help" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><span class="key-q" aria-hidden="true">?</span><span class="menu-only">Keyboard shortcuts</span></button>
+          </div>
+        </div>
+        <button class="sb" id="dl" disabled>Export<span class="wide-only">&nbsp;PNG</span></button>
       </div>
     </div>
     <div id="view">
       <div id="stage" hidden data-mode="split"><img id="before" alt="Original image"><canvas id="after" aria-label="Deblurred result"></canvas><div id="divider" role="separator" aria-label="Compare divider"></div><div id="overlay"></div></div>
-      <div class="hud" id="hud" hidden><span id="hDim"></span><span class="st" id="hState"></span></div>
+      <div class="hud" id="hud" hidden><span id="hDim"></span><span class="st" id="hState" role="status"></span></div>
       <div class="empty" id="empty"><div class="in">
         <div class="dropline">
           <h2>Drop a blurred image</h2>
-          <p>or paste one from the clipboard. PNG, JPEG, WebP, BMP, TIFF.</p>
+          <p>or paste one from the clipboard. PNG, JPEG, WebP, BMP, TIFF. It stays on this device.</p>
           <button class="sb go" id="pick" style="padding:0 18px">Choose a file</button>
+          <p class="opening" id="opening" role="status" hidden></p>
         </div>
         <div class="mono">Or start from a sample</div>
         <div class="sthumbs">
@@ -133,6 +155,12 @@
     <input type="file" id="file" accept="image/*" hidden>
   </section>
 </main>
+
+<dialog class="keys" id="keys" aria-labelledby="keysTitle">
+  <div class="keys-head"><h2 id="keysTitle">Keyboard shortcuts</h2><button class="sb flat" id="keysClose" type="button">Close</button></div>
+  <dl id="keysList"></dl>
+  <p class="keys-foot">Shortcuts work in the studio while no text field has focus.</p>
+</dialog>
 
 <div id="toast" role="status"></div>
 <script type="module" src="/src/main.ts"></script>

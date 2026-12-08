@@ -1,9 +1,9 @@
-import type { DeblurOptions, DeblurParams, Engine, Rect, RgbaImage } from '../engine/types';
+import { DEFAULT_PARAMS, type DeblurOptions, type DeblurParams, type Engine, type Rect, type RgbaImage } from '../engine/types';
 import type { AppEvents, LoadedImage, RenderRecord } from './context';
 import { createEmitter, createStore, type Emitter, type Store } from './store';
 import {
-  compositeRegion, formatMs, HISTORY_LIMIT, initialState, normaliseParams, PREVIEW_DEBOUNCE_MS, PREVIEW_MAX_SIDE,
-  TEST_BENCH_NOISE, touchesKernel, type ParamSource, type StudioState, type ViewMode,
+  clamp, compositeRegion, formatMs, HISTORY_LIMIT, initialState, normaliseParams, PREVIEW_DEBOUNCE_MS, PREVIEW_MAX_SIDE,
+  shouldApplyEstimate, TEST_BENCH_NOISE, touchesKernel, type ParamSource, type StudioState, type ViewMode,
 } from './state';
 
 export interface SessionDeps {
@@ -29,6 +29,10 @@ export interface Session {
   setLive(on: boolean): void;
   detect(): Promise<void>;
   render(preview: boolean): Promise<void>;
+  /** Stops a running full-quality render; the result on screen stays as it was. Returns whether one was running. */
+  cancelRender(): boolean;
+  /** Puts the engine settings (not the kernel) back to their defaults. */
+  resetSettings(): void;
   applyTestBlur(): Promise<void>;
   selectRecord(id: string): void;
   reuseRecord(id: string): Promise<void>;
@@ -57,16 +61,26 @@ export function createSession(deps: SessionDeps): Session {
   let renderCtl: AbortController | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let loadSeq = 0;
+  /** Settings changed while a full render ran; preview them once it ends. */
+  let previewAfterJob = false;
 
   const cancelPending = () => {
+    previewAfterJob = false;
     clearTimeout(timer);
     renderCtl?.abort();
     renderCtl = null;
+    if (store.get().job) store.set({ job: null });
   };
 
   const schedulePreview = () => {
     const s = store.get();
-    if (!s.image || !s.live) return;
+    // With no clear blur found, the image stays untouched until the user sets a kernel.
+    if (!s.image || !s.live || s.noBlur) return;
+    // A preview would abort the running full render; hold it until the render ends.
+    if (s.job) {
+      previewAfterJob = true;
+      return;
+    }
     clearTimeout(timer);
     timer = setTimeout(() => void render(true), debounceMs);
   };
@@ -80,6 +94,7 @@ export function createSession(deps: SessionDeps): Session {
     const next: Partial<StudioState> = { params };
     if (source !== undefined) Object.assign(next, { source, confidence });
     else if (kernelChange) Object.assign(next, { source: 'Manual', confidence: null });
+    if (kernelChange || source !== undefined) next.noBlur = false;
     const changed = !sameParams(params, s.params);
     store.set(next);
     if (changed) events.emit('params:changed', params);
@@ -105,19 +120,24 @@ export function createSession(deps: SessionDeps): Session {
       return;
     }
     const mine = ++loadSeq;
+    store.set({ opening: name });
     let pixels: RgbaImage;
     try {
       pixels = await deps.decode(file);
     } catch {
-      if (mine === loadSeq) toast('Could not read that image', 'error');
+      if (mine === loadSeq) {
+        store.set({ opening: null });
+        toast('Could not read that image. Try a PNG, JPEG or WebP file.', 'error');
+      }
       return;
     }
     if (mine !== loadSeq) return;
+    store.set({ opening: null });
     cancelPending();
     if (store.get().region) clearRegion();
     const image: LoadedImage = { name, file, pixels };
     // Any detection still running belongs to the previous image, so the flag starts clean.
-    store.set({ image, history: [], shown: null, mode: 'split', detecting: false });
+    store.set({ image, history: [], shown: null, mode: 'split', detecting: false, noBlur: false });
     status('');
     events.emit('image:loaded', image);
     if (preset) {
@@ -142,6 +162,13 @@ export function createSession(deps: SessionDeps): Session {
     try {
       const est = await engine.estimate(image.pixels, region ? { region } : {});
       if (store.get().image !== image) return;
+      if (!shouldApplyEstimate(est.confidence)) {
+        // A sharp (or unreadable) image: keep the kernel the user had, show the image as it is.
+        cancelPending();
+        store.set({ source: 'No blur', confidence: clamp(est.confidence, 0, 1), noBlur: true, shown: null });
+        status('No clear blur found');
+        return;
+      }
       applyParams({ kind: est.kind, size: est.size, angle: est.angle }, 'Detected', est.confidence);
       await render(true);
     } catch (e) {
@@ -163,14 +190,22 @@ export function createSession(deps: SessionDeps): Session {
     const { signal } = ctl;
     const label = preview ? 'Preview' : 'Rendering';
     status(label, true);
+    const t0 = now();
+    if (!preview) store.set({ job: { fraction: 0, startedAt: t0 } });
     // A region is already a crop at full resolution, so it skips the preview downscale.
     const options: DeblurOptions = {
       signal,
-      onProgress: (f) => !signal.aborted && status(`${label} ${Math.round(Math.min(1, Math.max(0, f)) * 100)}%`, true),
+      onProgress: (f) => {
+        if (signal.aborted) return;
+        const fraction = clamp(Number.isFinite(f) ? f : 0, 0, 1);
+        status(`${label} ${Math.round(fraction * 100)}%`, true);
+        const job = store.get().job;
+        // Progress only moves forward, so a late report from a sub-task cannot pull the bar back.
+        if (!preview && job && renderCtl === ctl && fraction > job.fraction) store.set({ job: { ...job, fraction } });
+      },
     };
     if (region) options.region = region;
     else if (preview) options.maxSide = PREVIEW_MAX_SIDE;
-    const t0 = now();
     try {
       let result = await engine.deblur(image.pixels, params, options);
       if (signal.aborted || store.get().image !== image) return;
@@ -178,13 +213,15 @@ export function createSession(deps: SessionDeps): Session {
       const elapsedMs = now() - t0;
       const mode = store.get().mode === 'orig' ? 'split' : store.get().mode;
       if (preview) {
-        store.set({ shown: { image: result, preview: true, recordId: null }, mode });
+        store.set({ shown: { image: result, preview: true, recordId: null }, mode, noBlur: false });
       } else {
         const record: RenderRecord = { id: newId(), params, region, result, elapsedMs, createdAt: new Date().toISOString() };
         store.set({
           history: [...store.get().history, record].slice(-HISTORY_LIMIT),
           shown: { image: result, preview: false, recordId: record.id },
           mode,
+          job: null,
+          noBlur: false,
         });
         events.emit('render:done', record);
       }
@@ -194,7 +231,10 @@ export function createSession(deps: SessionDeps): Session {
       toast(`Render failed. ${message(e)}`, 'error');
       status('');
     } finally {
-      if (renderCtl === ctl) renderCtl = null;
+      if (renderCtl === ctl) {
+        renderCtl = null;
+        if (!preview) endJob();
+      }
     }
   }
 
@@ -213,6 +253,29 @@ export function createSession(deps: SessionDeps): Session {
   }
 
   const findRecord = (id: string) => store.get().history.find((r) => r.id === id);
+
+  /** Clears the job and shows any settings changed while it ran. */
+  function endJob() {
+    const pending = previewAfterJob;
+    previewAfterJob = false;
+    if (store.get().job) store.set({ job: null });
+    if (pending) schedulePreview();
+  }
+
+  function cancelRender(): boolean {
+    if (!store.get().job) return false;
+    const pending = previewAfterJob;
+    cancelPending();
+    status('Render cancelled');
+    previewAfterJob = pending;
+    endJob();
+    return true;
+  }
+
+  function resetSettings() {
+    const { method, strength, iterations, sharpen } = DEFAULT_PARAMS;
+    setParams({ method, strength, iterations, sharpen });
+  }
 
   function selectRecord(id: string) {
     const r = findRecord(id);
@@ -238,11 +301,13 @@ export function createSession(deps: SessionDeps): Session {
     setMode: (mode) => store.set({ mode }),
     setLive(on) {
       store.set({ live: on });
-      if (on && store.get().image) void render(true);
+      if (on) schedulePreview();
       else clearTimeout(timer);
     },
     detect,
     render,
+    cancelRender,
+    resetSettings,
     applyTestBlur,
     selectRecord,
     reuseRecord,

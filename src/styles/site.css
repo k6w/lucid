@@ -72,6 +72,11 @@ figcaption{display:flex;justify-content:space-between;gap:24px;padding:14px 0 0;
 .foot a{text-decoration:underline;text-underline-offset:3px}
 
 
+@media(max-width:900px),(pointer:coarse){
+  /* 44 px touch targets without changing how the header looks. */
+  .logo,.top #topCta{position:relative}
+  .logo::after,.top #topCta::after{content:"";position:absolute;inset:-10px -6px}
+}
 @media(max-width:900px){
   .top nav{display:none}
   .hero .intro{grid-column:1/-1}.hero .meta{grid-column:1/-1;margin-top:36px;gap:28px;flex-wrap:wrap}

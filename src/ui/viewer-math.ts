@@ -48,3 +48,22 @@ export function dialAngle(dx: number, dy: number): number {
   if (a < -90) a += 180;
   return Math.round(a) || 0;
 }
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * Two-finger gesture: the image point under the old midpoint follows the new midpoint, and the
+ * scale changes by the ratio of finger distances. Points are view-relative screen px.
+ */
+export function pinchTransform(t: Transform, a0: Point, b0: Point, a1: Point, b1: Point): Transform {
+  const d0 = Math.hypot(b0.x - a0.x, b0.y - a0.y);
+  const d1 = Math.hypot(b1.x - a1.x, b1.y - a1.y);
+  const m0 = { x: (a0.x + b0.x) / 2, y: (a0.y + b0.y) / 2 };
+  const m1 = { x: (a1.x + b1.x) / 2, y: (a1.y + b1.y) / 2 };
+  const zoomed = d0 > 0 && d1 > 0 ? zoomAt(t, d1 / d0, m0.x, m0.y) : t;
+  return { ...zoomed, tx: zoomed.tx + m1.x - m0.x, ty: zoomed.ty + m1.y - m0.y };
+}
+

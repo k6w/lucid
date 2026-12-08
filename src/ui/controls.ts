@@ -1,14 +1,41 @@
 import type { DeblurParams } from '../engine/types';
-import { sliderFromStrength, strengthFromSlider, type StudioState } from '../app/state';
+import { matchReadout, sliderFromStrength, strengthFromSlider, type StudioState } from '../app/state';
+import { isDefaultSettings } from '../app/settings';
 import { drawDial, bindDial } from './dial';
 import { all, byId } from './dom';
 
-/** Segmented control: buttons with data-v inside `el`. */
+/**
+ * Segmented control: buttons with data-v inside `el`, exposed as a radio group.
+ * One tab stop; arrow keys move the choice (and pick it), as native radios do.
+ * `el` needs an aria-label in the markup.
+ */
 export function bindSegment(el: HTMLElement, onPick: (value: string) => void): void {
-  el.setAttribute('role', 'group');
+  el.setAttribute('role', 'radiogroup');
+  const buttons = () => all<HTMLButtonElement>('button[data-v]', el).filter((b) => !b.disabled);
+  for (const b of buttons()) {
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+  }
   el.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('button[data-v]');
     if (b?.dataset.v) onPick(b.dataset.v);
+  });
+  el.addEventListener('keydown', (e) => {
+    const list = buttons();
+    const i = list.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0) return;
+    let j: number;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % list.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i + list.length - 1) % list.length;
+    else if (e.key === 'Home') j = 0;
+    else if (e.key === 'End') j = list.length - 1;
+    else return;
+    e.preventDefault();
+    // Keep the arrows away from window-level shortcuts (region nudging).
+    e.stopPropagation();
+    const next = list[j]!;
+    next.focus();
+    if (next.dataset.v) onPick(next.dataset.v);
   });
 }
 
@@ -16,7 +43,8 @@ export function setSegment(el: HTMLElement, value: string): void {
   for (const b of all<HTMLButtonElement>('button[data-v]', el)) {
     const on = b.dataset.v === value;
     b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-checked', String(on));
+    b.tabIndex = on ? 0 : -1;
   }
 }
 
@@ -27,12 +55,14 @@ export const fillRange = (r: HTMLInputElement): void => {
 };
 
 const setIfIdle = (input: HTMLInputElement, value: number) => {
-  if (document.activeElement !== input && +input.value !== value) input.value = String(value);
+  // An empty box reads as 0, so check for it explicitly or a zero never gets written.
+  if (document.activeElement !== input && (input.value === '' || +input.value !== value)) input.value = String(value);
 };
 
 export interface ControlsCallbacks {
   onParams(patch: Partial<DeblurParams>): void;
   onLive(on: boolean): void;
+  onReset(): void;
 }
 
 /** The left panel's engine controls. Writes go out through callbacks; `render` reflects state back. */
@@ -46,6 +76,10 @@ export function createControls(cb: ControlsCallbacks) {
   const out = { str: byId('strO'), it: byId('itO'), sh: byId('shO') };
   const read = { type: byId('rType'), size: byId('rSize'), angle: byId('rAngle'), conf: byId('rConf'), src: byId('src') };
   const fields = { ang: byId('angF'), it: byId('itF'), str: byId('strF') };
+  const note = byId('noBlur');
+  const kern = dial.closest<HTMLElement>('.kern')!;
+  const reset = byId('resetSettings', HTMLButtonElement);
+  reset.addEventListener('click', () => cb.onReset());
   let current: DeblurParams | null = null;
 
   bindSegment(kindSeg, (v) => cb.onParams({ kind: v as DeblurParams['kind'] }));
@@ -66,7 +100,7 @@ export function createControls(cb: ControlsCallbacks) {
   commitNumber(sizeN, 'size');
   commitNumber(angleN, 'angle');
   live.addEventListener('change', () => cb.onLive(live.checked));
-  bindDial(dial, () => current?.kind === 'motion', (deg) => cb.onParams({ angle: deg }));
+  bindDial(dial, () => current?.kind === 'motion', (deg) => cb.onParams({ angle: deg }), () => current?.angle ?? 0);
 
   function render(s: StudioState): void {
     const p = s.params;
@@ -95,8 +129,18 @@ export function createControls(cb: ControlsCallbacks) {
     read.size.textContent = `${motion ? '' : 'σ '}${p.size} px`;
     read.angle.textContent = motion ? `${p.angle}°` : '—';
     read.src.textContent = s.source;
-    read.conf.textContent = s.confidence == null ? '—' : `${Math.round(s.confidence * 100)}%`;
-    read.conf.classList.toggle('hot', s.confidence != null && s.confidence < 0.5);
+    const match = matchReadout(s);
+    read.conf.textContent = match.text;
+    read.conf.title = match.title;
+    read.conf.dataset.tone = match.tone;
+    note.hidden = !s.noBlur;
+    kern.classList.toggle('idle', s.noBlur);
+
+    const motionDial = p.kind === 'motion';
+    dial.setAttribute('aria-valuenow', String(p.angle));
+    dial.setAttribute('aria-valuetext', motionDial ? `${p.angle} degrees` : 'No angle for focus blur');
+    dial.setAttribute('aria-disabled', String(!motionDial));
+    reset.disabled = isDefaultSettings(p);
 
     for (const r of all<HTMLInputElement>('.panel input[type=range]')) fillRange(r);
     drawDial(dial, p);
