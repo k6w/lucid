@@ -1,0 +1,25 @@
+/* Shared studio controls: sliders, buttons, toggle, toast, icons. */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:18px;background:none;cursor:pointer;--v:50%}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(#d0d0d0,#d0d0d0) 0/var(--v) 100% no-repeat,#444}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#f2f2f2;margin-top:-5px;border:0;transition:transform .12s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{transform:scale(1.3)}
+input[type=range]::-moz-range-track{height:2px;background:#444}input[type=range]::-moz-range-progress{height:2px;background:#d0d0d0}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#f2f2f2}
+input[type=range]:focus{outline:0}
+.sb{display:flex;align-items:center;justify-content:center;gap:8px;height:32px;padding:0 12px;border-radius:4px;background:var(--ctl);color:var(--tx);font-weight:500;font-size:12.5px;white-space:nowrap;transition:background .12s}
+.sb:hover{background:var(--ctl2)}
+.sb.w{width:100%}
+.sb.go{background:var(--accent);color:#fff;height:38px;font-size:13.5px}
+.sb.go:hover{background:#ff6a3c}
+.sb.flat{background:none;color:var(--tx2)}.sb.flat:hover{color:var(--tx);background:var(--ctl)}
+.sb:disabled{opacity:.35;pointer-events:none}
+.tog{display:flex;justify-content:space-between;align-items:center;color:var(--tx2);cursor:pointer;font-size:12.5px}
+.tog input{position:absolute;opacity:0}
+.tog i{width:28px;height:16px;border-radius:8px;background:#444;position:relative;transition:background .15s}
+.tog i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#bbb;transition:.15s}
+.tog input:checked+i{background:#e4e4e4}.tog input:checked+i::after{left:14px;background:#1a1a1a}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:#f2f2f2;color:#141414;padding:10px 16px;border-radius:3px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:var(--accent);color:#fff}
+svg.ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:square;flex:none}
+.tog input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
