@@ -1,90 +1,67 @@
 /**
- * Blur estimation from the image alone: a straight port of estimate() in
- * reference/python/deblur.py, kept self-contained so it can be replaced wholesale.
+ * Blur estimation from the image alone.
  *
- * Motion: gradient energy is minimal along the motion direction, and the directional gradient
- * autocorrelation has a negative peak at the blur length. Gaussian: fit the radial power
- * spectrum fall-off.
+ * Everything is read off a Welch-averaged power spectrum of a central patch (see spectrum.ts):
+ * - motion vs gaussian: a motion blur leaves a pattern of sinc^2 stripes that a ring-centred
+ *   template match picks up (motion.ts), and it empties one orientation of the spectrum while
+ *   keeping the perpendicular one; a gaussian blur shrinks all orientations alike. Comparing
+ *   orientations of the *above-noise* energy rather than gradient anisotropy keeps strongly
+ *   oriented scenes (text, poles, facades) from reading as motion.
+ * - motion angle and length: the best template; long lengths refined in the spatial domain.
+ * - gaussian sigma: fit of the radial fall-off after subtracting the noise floor.
+ * - confidence: low when the evidence is weak, and for sharp images (sigma well under 1 px).
+ *
+ * The straight port of the Python reference is kept in legacy.ts as the evaluation baseline.
  */
-import { RealFFT2D, fft2, nextFastSize } from '../fft';
 import { cropImage, resizeLanczos } from '../imageops';
 import { clampRect, roundHalfEven, throwIfAborted } from '../util';
-import type { Estimate, EstimateOptions, RgbaImage } from '../types';
+import type { BlurKind, Estimate, EstimateOptions, RgbaImage } from '../types';
+import { refineLength, searchMotion } from './motion';
+import { fitGaussianSigma, sectorRatio, welchSpectrum } from './spectrum';
 
 const MAX_SIDE = 2000;
+/** Side of the central patch that is analysed. */
+const PATCH = 512;
+/** Below this patch side there is too little to measure. */
+const MIN_PATCH = 32;
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 const round2 = (v: number) => Math.round(v * 100) / 100;
 const clip01 = (v: number) => Math.min(1, Math.max(0, v));
 
-function median(a: number[]): number {
-  const s = [...a].sort((x, y) => x - y);
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
-}
-
-/** Pillow convert('L'): ITU-R 601-2 luma in 16-bit fixed point. */
-function luma(img: RgbaImage): Float64Array {
-  const n = img.width * img.height;
-  const out = new Float64Array(n);
+/** Pillow convert('L') on the c x c patch at (ox, oy): ITU-R 601-2 luma, 0..1. */
+function lumaPatch(img: RgbaImage, ox: number, oy: number, c: number): Float64Array {
+  const out = new Float64Array(c * c);
   const d = img.data;
-  for (let i = 0; i < n; i++) {
-    out[i] = ((d[i * 4]! * 19595 + d[i * 4 + 1]! * 38470 + d[i * 4 + 2]! * 7471 + 0x8000) >> 16) / 255;
+  for (let y = 0; y < c; y++) {
+    for (let x = 0; x < c; x++) {
+      const i = ((oy + y) * img.width + ox + x) * 4;
+      out[y * c + x] = ((d[i]! * 19595 + d[i + 1]! * 38470 + d[i + 2]! * 7471 + 0x8000) >> 16) / 255;
+    }
   }
   return out;
 }
 
-/** Linear autocorrelation of an m x m array (mean removed), normalised to 1 at zero lag. */
-function autocorrelation(D: Float64Array, m: number): { ac: Float32Array; N: number } {
-  let mean = 0;
-  for (let i = 0; i < D.length; i++) mean += D[i]!;
-  mean /= D.length;
-  // Any size >= 2m - 1 gives the linear autocorrelation, which is what the reference's
-  // size-2m circular one equals on its whole index range.
-  const N = nextFastSize(2 * m);
-  const plan = new RealFFT2D(N, N);
-  const src = new Float32Array(N * N);
-  for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) src[y * N + x] = D[y * m + x]! - mean;
-  const { re, im } = plan.spectrum();
-  plan.forward(src, re, im);
-  for (let i = 0; i < re.length; i++) {
-    re[i] = re[i]! * re[i]! + im[i]! * im[i]!;
-    im[i] = 0;
-  }
-  plan.inverse(re, im, src);
-  const z = src[0]!;
-  for (let i = 0; i < src.length; i++) src[i]! /= z;
-  return { ac: src, N };
+/** The measurements behind an estimate, for diagnostics and the evaluation harness. */
+export interface BlurAnalysis {
+  estimate: Estimate;
+  /** Patch side and Welch tile side used. */
+  patch: number;
+  tile: number;
+  /** Best motion template correlation, -1..1. */
+  motionScore: number;
+  /** Strongest / weakest orientation of above-noise spectral energy. */
+  sectorRatio: number;
+  /** Motion candidate (in analysed pixels, before undoing any downscale). */
+  motionAngle: number;
+  motionLengthSpectral: number;
+  motionLength: number;
+  /** Depth of the derivative autocorrelation dip at the refined length (negative). */
+  motionDepth: number;
+  sigma: number;
 }
 
-/**
- * _autocorr_at: samples the autocorrelation at lags along (ux, uy) with bilinear interpolation
- * (scipy map_coordinates order=1). Coordinates are in the reference's fftshifted 2m x 2m frame,
- * where index i is lag i - m; points outside it read 0.
- */
-function autocorrAt(D: Float64Array, m: number, ux: number, uy: number, lags: number[]): number[] {
-  const { ac, N } = autocorrelation(D, m);
-  const at = (iy: number, ix: number) => {
-    const ly = iy - m;
-    const lx = ix - m;
-    if (ly < -m || ly >= m || lx < -m || lx >= m) return 0;
-    return ac[(((ly % N) + N) % N) * N + (((lx % N) + N) % N)]!;
-  };
-  return lags.map((l) => {
-    const y = m + l * uy;
-    const x = m + l * ux;
-    if (y < 0 || x < 0 || y > 2 * m - 1 || x > 2 * m - 1) return 0;
-    const y0 = Math.floor(y);
-    const x0 = Math.floor(x);
-    const fy = y - y0;
-    const fx = x - x0;
-    return (
-      (1 - fy) * ((1 - fx) * at(y0, x0) + fx * at(y0, x0 + 1)) + fy * ((1 - fx) * at(y0 + 1, x0) + fx * at(y0 + 1, x0 + 1))
-    );
-  });
-}
-
-export function estimateBlur(image: RgbaImage, options: EstimateOptions = {}): Estimate {
+export function analyseBlur(image: RgbaImage, options: EstimateOptions = {}): BlurAnalysis {
   throwIfAborted(options.signal);
   let img = options.region ? cropImage(image, clampRect(options.region, image.width, image.height)) : image;
   let f = 1;
@@ -92,129 +69,75 @@ export function estimateBlur(image: RgbaImage, options: EstimateOptions = {}): E
     f = MAX_SIDE / Math.max(img.width, img.height);
     img = resizeLanczos(img, roundHalfEven(img.width * f), roundHalfEven(img.height * f));
   }
-  const a = luma(img);
-  const { width: w, height: h } = img;
-  const c = Math.min(h, w, 512);
-  const oy = (h - c) >> 1;
-  const ox = (w - c) >> 1;
-  const g = new Float64Array(c * c);
-  for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) g[y * c + x] = a[(oy + y) * w + ox + x]!;
+  const c = Math.min(img.width, img.height, PATCH);
+  const none: BlurAnalysis = {
+    estimate: { kind: 'gaussian', size: round1(0.8 / f), angle: 0, confidence: 0 },
+    patch: c,
+    tile: 0,
+    motionScore: 0,
+    sectorRatio: 1,
+    motionAngle: 0,
+    motionLengthSpectral: 0,
+    motionLength: 0,
+    motionDepth: 0,
+    sigma: 0,
+  };
+  if (c < MIN_PATCH) return none;
+  const g = lumaPatch(img, (img.width - c) >> 1, (img.height - c) >> 1, c);
+  let flat = true;
+  for (let i = 1; i < g.length && flat; i++) flat = g[i] === g[0];
+  if (flat) return none;
 
-  // gradients on the (c-1) x (c-1) grid and the structure tensor
-  const n1 = c - 1;
-  const gx = new Float64Array(n1 * n1);
-  const gy = new Float64Array(n1 * n1);
-  let txx = 0;
-  let txy = 0;
-  let tyy = 0;
-  for (let y = 0; y < n1; y++) {
-    for (let x = 0; x < n1; x++) {
-      const vx = g[y * c + x + 1]! - g[y * c + x]!;
-      const vy = g[(y + 1) * c + x]! - g[y * c + x]!;
-      gx[y * n1 + x] = vx;
-      gy[y * n1 + x] = vy;
-      txx += vx * vx;
-      txy += vx * vy;
-      tyy += vy * vy;
-    }
-  }
-  const cnt = n1 * n1;
-  txx /= cnt;
-  txy /= cnt;
-  tyy /= cnt;
-  // eigen-decomposition of [[txx, txy], [txy, tyy]] (ascending, like numpy.linalg.eigh)
-  const mid = (txx + tyy) / 2;
-  const rad = Math.hypot((txx - tyy) / 2, txy);
-  const w0 = mid - rad;
-  const w1 = mid + rad;
-  const ratio = w1 / Math.max(w0, 1e-12);
-  let vx: number;
-  let vy: number;
-  if (txy === 0) [vx, vy] = txx <= tyy ? [1, 0] : [0, 1];
-  else if (Math.abs(w0 - tyy) >= Math.abs(w0 - txx)) [vx, vy] = [w0 - tyy, txy];
-  else [vx, vy] = [txy, w0 - txx];
-  let ang = (Math.atan2(-vy, vx) * 180) / Math.PI;
-  ang = ((((ang + 90) % 180) + 180) % 180) - 90;
-
-  // --- gaussian candidate from the radial power spectrum
-  let mean = 0;
-  for (let i = 0; i < g.length; i++) mean += g[i]!;
-  mean /= g.length;
-  const han = new Float64Array(c);
-  for (let i = 0; i < c; i++) han[i] = c === 1 ? 1 : 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (c - 1));
-  const pr = new Float64Array(c * c);
-  const pi = new Float64Array(c * c);
-  for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) pr[y * c + x] = (g[y * c + x]! - mean) * han[y]! * han[x]!;
-  fft2(pr, pi, c, c);
-  const half = c >> 1;
-  const nb = Math.max(1, half);
-  const sums = new Float64Array(nb);
-  const counts = new Float64Array(nb);
-  for (let u = 0; u < c; u++) {
-    for (let v = 0; v < c; v++) {
-      // position after fftshift, measured from the centre bin
-      const yy = ((u + half) % c) - half;
-      const xx = ((v + half) % c) - half;
-      // (hypot / c) * c as the reference computes it, so exact integers truncate the same way
-      const bin = Math.min(Math.trunc((Math.hypot(yy, xx) / c) * c), half - 1);
-      const p = pr[u * c + v]! ** 2 + pi[u * c + v]! ** 2;
-      sums[Math.max(0, bin)]! += p;
-      counts[Math.max(0, bin)]! += 1;
-    }
-  }
-  const radial = Array.from(sums, (s, i) => s / Math.max(counts[i]!, 1));
-  const floor = median(radial.slice(Math.trunc(radial.length * 0.85))) + 1e-12;
-  const xs: number[] = [];
-  const ys: number[] = [];
-  radial.forEach((r, i) => {
-    const fq = i / c;
-    if (fq > 0.02 && fq < 0.35 && r > floor * 8) {
-      xs.push(fq * fq);
-      ys.push(Math.log(r) + 2 * Math.log(fq));
-    }
-  });
-  let sigma = 0;
-  if (xs.length >= 6) {
-    const mx = xs.reduce((s, v) => s + v, 0) / xs.length;
-    const my = ys.reduce((s, v) => s + v, 0) / ys.length;
-    let sxy = 0;
-    let sxx = 0;
-    for (let i = 0; i < xs.length; i++) {
-      sxy += (xs[i]! - mx) * (ys[i]! - my);
-      sxx += (xs[i]! - mx) ** 2;
-    }
-    const b = sxy / sxx;
-    sigma = b < 0 ? Math.sqrt(-b / (4 * Math.PI ** 2) / 2) : 0;
-  }
-
-  if (ratio < 1.35) {
-    const conf = clip01(sigma / 2) * 0.7;
-    return { kind: 'gaussian', size: round1(Math.max(sigma, 0.8) / f), angle: 0, confidence: round2(conf) };
-  }
-
+  // largest power of two no more than half the patch, so the Welch average has several tiles
+  const T = Math.min(256, 2 ** Math.floor(Math.log2(c / 2)));
+  const spec = welchSpectrum(g, c, T);
   throwIfAborted(options.signal);
-  const th = (ang * Math.PI) / 180;
-  const ux = Math.cos(th);
-  const uy = -Math.sin(th);
-  const vx2 = -uy;
-  const vy2 = ux;
-  const m = c - 2;
-  const Du = new Float64Array(m * m);
-  const Dv = new Float64Array(m * m);
-  for (let y = 0; y < m; y++) {
-    for (let x = 0; x < m; x++) {
-      const a1 = gx[y * n1 + x]!;
-      const b1 = gy[y * n1 + x]!;
-      Du[y * m + x] = a1 * ux + b1 * uy;
-      Dv[y * m + x] = a1 * vx2 + b1 * vy2;
-    }
+  const ratio = sectorRatio(spec);
+  const { sigma } = fitGaussianSigma(spec);
+  const fit = searchMotion(spec);
+  throwIfAborted(options.signal);
+
+  let length = fit.length;
+  let angle = fit.angle;
+  let depth = 0;
+  if (fit.score > 0) {
+    const lo = Math.max(3, 0.6 * fit.length);
+    const hi = Math.min(c / 2, Math.max(2.2 * fit.length, 0.45 * T));
+    const r = refineLength(g, c, fit.angle, lo, hi);
+    depth = r.depth;
+    length = r.length;
+    angle = ((((r.angle + 90) % 180) + 180) % 180) - 90;
   }
-  const lags = Array.from({ length: 118 }, (_, i) => i + 2);
-  const au = autocorrAt(Du, m, ux, uy, lags);
-  const av = autocorrAt(Dv, m, vx2, vy2, lags);
-  let k = 0;
-  for (let i = 1; i < lags.length; i++) if (au[i]! - av[i]! < au[k]! - av[k]!) k = i;
-  const dk = au[k]! - av[k]!;
-  const conf = clip01(-dk * 6) * Math.sqrt(clip01((ratio - 1) / 2));
-  return { kind: 'motion', size: round1(lags[k]! / f), angle: round1(ang), confidence: round2(conf) };
+
+  // Motion needs both the stripe pattern and an orientation the blur has emptied.
+  const resolvable = fit.length <= 0.4 * T;
+  const motionEvidence = !resolvable ? 0 : Math.min(clip01((fit.score - 0.6) / 0.25), clip01((ratio - 1.6) / 1.2));
+  // A template longer than 0.4 T has stripes closer than the window resolves: it degenerates into
+  // a thin line through the origin, which matches the spectral streaks of straight scene edges.
+
+  const kind: BlurKind = fit.score >= 0.65 && ratio >= 2.0 && resolvable ? 'motion' : 'gaussian';
+  let estimate: Estimate;
+  if (kind === 'motion') {
+    estimate = { kind, size: round1(length / f), angle: round1(angle), confidence: round2(0.3 + 0.7 * motionEvidence) };
+  } else {
+    // sharp images fit sigma well under 1 px; anything the motion test half-liked is less sure
+    const conf = clip01((sigma - 0.7) / 1.0) * (1 - 0.5 * motionEvidence);
+    estimate = { kind, size: round1(Math.max(sigma, 0.8) / f), angle: 0, confidence: round2(conf) };
+  }
+  return {
+    estimate,
+    patch: c,
+    tile: T,
+    motionScore: fit.score,
+    sectorRatio: ratio,
+    motionAngle: angle,
+    motionLengthSpectral: fit.length,
+    motionLength: length,
+    motionDepth: depth,
+    sigma,
+  };
+}
+
+export function estimateBlur(image: RgbaImage, options: EstimateOptions = {}): Estimate {
+  return analyseBlur(image, options).estimate;
 }

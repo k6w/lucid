@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { estimateBlur } from '../../src/engine/estimate';
+import { estimateBlurLegacy } from '../../src/engine/estimate/legacy';
 import { blurImage } from '../../src/engine/pipeline';
 import type { Estimate } from '../../src/engine/types';
 import { caseOf, rgbaFixture } from './helpers';
 
-describe('estimate (straight port of the reference)', () => {
+describe('estimate', () => {
   // The port reproduces the reference's numbers; results are rounded to 0.1 px / 0.1 deg /
   // 0.01 confidence like the Python, so allow one unit in the last place for float noise.
   it.each([
     ['estimate_input', 'estimate'],
     ['estimate_gaussian_input', 'estimate_gaussian'],
-  ])('%s matches the Python estimate()', (input, name) => {
+  ])('%s: the legacy straight port matches the Python estimate()', (input, name) => {
     const want = caseOf<Estimate>(name);
-    const got = estimateBlur(rgbaFixture(input));
+    const got = estimateBlurLegacy(rgbaFixture(input));
     expect(got.kind).toBe(want.kind);
     expect(Math.abs(got.size - want.size)).toBeLessThanOrEqual(0.1);
     expect(Math.abs(got.angle - want.angle)).toBeLessThanOrEqual(0.1);

@@ -1,0 +1,817 @@
+{
+ "description": "Blur-detection evaluation set; see reference/python/make_detection_fixtures.py",
+ "width": 256,
+ "height": 256,
+ "cases": [
+  {
+   "file": "police0_sharp.png",
+   "source": "police0",
+   "kind": "none",
+   "size": 0,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_motion_8_-90.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 8,
+   "angle": -90,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_motion_10_-15.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 10,
+   "angle": -15,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_motion_14_60.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 14,
+   "angle": 60,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_motion_20_-45.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 20,
+   "angle": -45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_motion_26_30.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 26,
+   "angle": 30,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_motion_35_-75.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 35,
+   "angle": -75,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_motion_45_0.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 45,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_gaussian_1.5.png",
+   "source": "police0",
+   "kind": "gaussian",
+   "size": 1.5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_gaussian_2.5.png",
+   "source": "police0",
+   "kind": "gaussian",
+   "size": 2.5,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_gaussian_4.png",
+   "source": "police0",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_gaussian_5.png",
+   "source": "police0",
+   "kind": "gaussian",
+   "size": 5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_gaussian_6.png",
+   "source": "police0",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police0_motion_18_75_q75.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 18,
+   "angle": 75,
+   "noise": 0.01,
+   "jpeg": 75
+  },
+  {
+   "file": "police0_motion_22_-30.png",
+   "source": "police0",
+   "kind": "motion",
+   "size": 22,
+   "angle": -30,
+   "noise": 0.02,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_sharp.png",
+   "source": "police1",
+   "kind": "none",
+   "size": 0,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_motion_8_45.png",
+   "source": "police1",
+   "kind": "motion",
+   "size": 8,
+   "angle": 45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_motion_10_-60.png",
+   "source": "police1",
+   "kind": "motion",
+   "size": 10,
+   "angle": -60,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_motion_14_15.png",
+   "source": "police1",
+   "kind": "motion",
+   "size": 14,
+   "angle": 15,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_motion_20_-90.png",
+   "source": "police1",
+   "kind": "motion",
+   "size": 20,
+   "angle": -90,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_motion_26_-15.png",
+   "source": "police1",
+   "kind": "motion",
+   "size": 26,
+   "angle": -15,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_motion_35_60.png",
+   "source": "police1",
+   "kind": "motion",
+   "size": 35,
+   "angle": 60,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_motion_45_-45.png",
+   "source": "police1",
+   "kind": "motion",
+   "size": 45,
+   "angle": -45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_gaussian_1.5.png",
+   "source": "police1",
+   "kind": "gaussian",
+   "size": 1.5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_gaussian_2.5.png",
+   "source": "police1",
+   "kind": "gaussian",
+   "size": 2.5,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_gaussian_4.png",
+   "source": "police1",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_gaussian_5.png",
+   "source": "police1",
+   "kind": "gaussian",
+   "size": 5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_gaussian_6.png",
+   "source": "police1",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "police1_motion_18_30_q75.png",
+   "source": "police1",
+   "kind": "motion",
+   "size": 18,
+   "angle": 30,
+   "noise": 0.01,
+   "jpeg": 75
+  },
+  {
+   "file": "police1_gaussian_3.png",
+   "source": "police1",
+   "kind": "gaussian",
+   "size": 3,
+   "angle": 0,
+   "noise": 0.02,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_sharp.png",
+   "source": "sign0",
+   "kind": "none",
+   "size": 0,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_motion_8_0.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 8,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_motion_10_75.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 10,
+   "angle": 75,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_motion_14_-30.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 14,
+   "angle": -30,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_motion_20_45.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 20,
+   "angle": 45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_motion_26_-60.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 26,
+   "angle": -60,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_motion_35_15.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 35,
+   "angle": 15,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_motion_45_-90.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 45,
+   "angle": -90,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_gaussian_1.5.png",
+   "source": "sign0",
+   "kind": "gaussian",
+   "size": 1.5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_gaussian_2.5.png",
+   "source": "sign0",
+   "kind": "gaussian",
+   "size": 2.5,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_gaussian_4.png",
+   "source": "sign0",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_gaussian_5.png",
+   "source": "sign0",
+   "kind": "gaussian",
+   "size": 5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_gaussian_6.png",
+   "source": "sign0",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign0_motion_18_-15_q75.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 18,
+   "angle": -15,
+   "noise": 0.01,
+   "jpeg": 75
+  },
+  {
+   "file": "sign0_motion_22_60.png",
+   "source": "sign0",
+   "kind": "motion",
+   "size": 22,
+   "angle": 60,
+   "noise": 0.02,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_sharp.png",
+   "source": "sign1",
+   "kind": "none",
+   "size": 0,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_motion_8_-45.png",
+   "source": "sign1",
+   "kind": "motion",
+   "size": 8,
+   "angle": -45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_motion_10_30.png",
+   "source": "sign1",
+   "kind": "motion",
+   "size": 10,
+   "angle": 30,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_motion_14_-75.png",
+   "source": "sign1",
+   "kind": "motion",
+   "size": 14,
+   "angle": -75,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_motion_20_0.png",
+   "source": "sign1",
+   "kind": "motion",
+   "size": 20,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_motion_26_75.png",
+   "source": "sign1",
+   "kind": "motion",
+   "size": 26,
+   "angle": 75,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_motion_35_-30.png",
+   "source": "sign1",
+   "kind": "motion",
+   "size": 35,
+   "angle": -30,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_motion_45_45.png",
+   "source": "sign1",
+   "kind": "motion",
+   "size": 45,
+   "angle": 45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_gaussian_1.5.png",
+   "source": "sign1",
+   "kind": "gaussian",
+   "size": 1.5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_gaussian_2.5.png",
+   "source": "sign1",
+   "kind": "gaussian",
+   "size": 2.5,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_gaussian_4.png",
+   "source": "sign1",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_gaussian_5.png",
+   "source": "sign1",
+   "kind": "gaussian",
+   "size": 5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_gaussian_6.png",
+   "source": "sign1",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "sign1_motion_18_-60_q75.png",
+   "source": "sign1",
+   "kind": "motion",
+   "size": 18,
+   "angle": -60,
+   "noise": 0.01,
+   "jpeg": 75
+  },
+  {
+   "file": "sign1_gaussian_3.png",
+   "source": "sign1",
+   "kind": "gaussian",
+   "size": 3,
+   "angle": 0,
+   "noise": 0.02,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_sharp.png",
+   "source": "cafe0",
+   "kind": "none",
+   "size": 0,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_motion_8_-90.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 8,
+   "angle": -90,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_motion_10_-15.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 10,
+   "angle": -15,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_motion_14_60.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 14,
+   "angle": 60,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_motion_20_-45.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 20,
+   "angle": -45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_motion_26_30.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 26,
+   "angle": 30,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_motion_35_-75.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 35,
+   "angle": -75,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_motion_45_0.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 45,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_gaussian_1.5.png",
+   "source": "cafe0",
+   "kind": "gaussian",
+   "size": 1.5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_gaussian_2.5.png",
+   "source": "cafe0",
+   "kind": "gaussian",
+   "size": 2.5,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_gaussian_4.png",
+   "source": "cafe0",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_gaussian_5.png",
+   "source": "cafe0",
+   "kind": "gaussian",
+   "size": 5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_gaussian_6.png",
+   "source": "cafe0",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe0_motion_18_75_q75.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 18,
+   "angle": 75,
+   "noise": 0.01,
+   "jpeg": 75
+  },
+  {
+   "file": "cafe0_motion_22_-30.png",
+   "source": "cafe0",
+   "kind": "motion",
+   "size": 22,
+   "angle": -30,
+   "noise": 0.02,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_sharp.png",
+   "source": "cafe1",
+   "kind": "none",
+   "size": 0,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_motion_8_45.png",
+   "source": "cafe1",
+   "kind": "motion",
+   "size": 8,
+   "angle": 45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_motion_10_-60.png",
+   "source": "cafe1",
+   "kind": "motion",
+   "size": 10,
+   "angle": -60,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_motion_14_15.png",
+   "source": "cafe1",
+   "kind": "motion",
+   "size": 14,
+   "angle": 15,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_motion_20_-90.png",
+   "source": "cafe1",
+   "kind": "motion",
+   "size": 20,
+   "angle": -90,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_motion_26_-15.png",
+   "source": "cafe1",
+   "kind": "motion",
+   "size": 26,
+   "angle": -15,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_motion_35_60.png",
+   "source": "cafe1",
+   "kind": "motion",
+   "size": 35,
+   "angle": 60,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_motion_45_-45.png",
+   "source": "cafe1",
+   "kind": "motion",
+   "size": 45,
+   "angle": -45,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_gaussian_1.5.png",
+   "source": "cafe1",
+   "kind": "gaussian",
+   "size": 1.5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_gaussian_2.5.png",
+   "source": "cafe1",
+   "kind": "gaussian",
+   "size": 2.5,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_gaussian_4.png",
+   "source": "cafe1",
+   "kind": "gaussian",
+   "size": 4,
+   "angle": 0,
+   "noise": 0.01,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_gaussian_5.png",
+   "source": "cafe1",
+   "kind": "gaussian",
+   "size": 5,
+   "angle": 0,
+   "noise": 0.002,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_gaussian_6.png",
+   "source": "cafe1",
+   "kind": "gaussian",
+   "size": 6,
+   "angle": 0,
+   "noise": 0.005,
+   "jpeg": 0
+  },
+  {
+   "file": "cafe1_motion_18_30_q75.png",
+   "source": "cafe1",
+   "kind": "motion",
+   "size": 18,
+   "angle": 30,
+   "noise": 0.01,
+   "jpeg": 75
+  },
+  {
+   "file": "cafe1_gaussian_3.png",
+   "source": "cafe1",
+   "kind": "gaussian",
+   "size": 3,
+   "angle": 0,
+   "noise": 0.02,
+   "jpeg": 0
+  }
+ ]
+}
