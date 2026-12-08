@@ -1,0 +1,20 @@
+/* Region select. Sizes on the stage use var(--inv) (1 / zoom, set by the viewer) so strokes and handles stay constant on screen. */
+.rg-tool[aria-pressed=true]{background:var(--ctl2);color:var(--accent)}
+
+.rg-block .mono .sb{height:22px;padding:0 6px;font:inherit;letter-spacing:inherit;text-transform:inherit;margin-right:-6px}
+.rg-hint{color:var(--tx2);font-size:12px;line-height:1.45;margin:-4px 0 0;min-height:2.9em}
+.rg-fields{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.rg-fields input:disabled{opacity:.35}
+
+.rg{position:absolute;inset:0;pointer-events:none}
+.rg-layer{position:absolute;inset:0;cursor:crosshair;touch-action:none;display:none}
+.rg.on .rg-layer{display:block;pointer-events:auto}
+.rg-layer.drag{cursor:inherit}
+
+.rg-box{position:absolute;box-sizing:border-box;pointer-events:none;
+  outline:calc(1px*var(--inv,1)) solid var(--accent);
+  box-shadow:0 0 0 100000px #00000073}
+.rg-h{display:none;position:absolute;width:calc(9px*var(--inv,1));height:calc(9px*var(--inv,1));
+  margin:calc(-4.5px*var(--inv,1)) 0 0 calc(-4.5px*var(--inv,1));box-sizing:border-box;
+  background:#fff;border:calc(1px*var(--inv,1)) solid #141414}
+.rg.on .rg-h{display:block}
