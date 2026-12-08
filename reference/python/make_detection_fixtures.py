@@ -112,12 +112,36 @@ for photo in ["police", "sign", "cafe"]:
                 "angle": angle, "noise": noise, "jpeg": jpeg,
             })
 
+# --- full-resolution cases: the bundled samples are full-size photos blurred and saved as JPEG
+# quality 95 (make_samples.py), and JPEG removes the top frequencies, which the half-size crops
+# above do not show. Blur the whole photo, JPEG it, and keep the central 512 px patch: that is
+# exactly what the estimator analyses on the full image, so the crop gives the same answer.
+FULL = 512
+FULL_PLAN = [("sign", s) for s in (2, 3, 4, 5, 6)] + [("sign", 0)] + [
+    (p, s) for p in ("police", "cafe") for s in (2, 4, 6)]
+fullres = []
+for photo, sigma in FULL_PLAN:
+    src = Image.open(os.path.join(ROOT, "public", "samples", photo + ".jpg")).convert("RGB")
+    img = src if sigma == 0 else D.blur(src, "gaussian", sigma, 0, noise=0.001)
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=95)
+    img = Image.open(io.BytesIO(buf.getvalue())).convert("L")
+    left, top = (img.width - FULL) // 2, (img.height - FULL) // 2
+    img = img.crop((left, top, left + FULL, top + FULL))
+    fn = f"full_{photo}_" + ("sharp" if sigma == 0 else f"gaussian_{sigma:g}") + "_q95.png"
+    img.save(os.path.join(OUT, fn), optimize=True)
+    fullres.append({
+        "file": fn, "source": photo, "kind": "none" if sigma == 0 else "gaussian", "size": sigma,
+        "angle": 0, "noise": 0.001, "jpeg": 95,
+    })
+
 manifest = {
     "description": "Blur-detection evaluation set; see reference/python/make_detection_fixtures.py",
     "width": SIZE, "height": SIZE,
     "cases": cases,
+    "fullres": fullres,
 }
 with open(os.path.join(OUT, "manifest.json"), "w", newline="\n") as f:
     json.dump(manifest, f, indent=1)
-total = sum(os.path.getsize(os.path.join(OUT, c["file"])) for c in cases)
-print(f"{len(cases)} cases, {total / 1e6:.2f} MB")
+total = sum(os.path.getsize(os.path.join(OUT, c["file"])) for c in cases + fullres)
+print(f"{len(cases)} + {len(fullres)} full-resolution cases, {total / 1e6:.2f} MB")

@@ -8,7 +8,7 @@
  *   orientations of the *above-noise* energy rather than gradient anisotropy keeps strongly
  *   oriented scenes (text, poles, facades) from reading as motion.
  * - motion angle and length: the best template; long lengths refined in the spatial domain.
- * - gaussian sigma: fit of the radial fall-off after subtracting the noise floor.
+ * - gaussian sigma: fit of the radial fall-off with the noise plateau as a free parameter.
  * - confidence: low when the evidence is weak, and for sharp images (sigma well under 1 px).
  *
  * The straight port of the Python reference is kept in legacy.ts as the evaluation baseline.
