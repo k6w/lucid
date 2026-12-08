@@ -1,0 +1,5 @@
+Sample photographs from Wikimedia Commons, all CC0 (public domain dedication).
+police.jpg  https://commons.wikimedia.org/wiki/File:Police_Car_Bulgaria_Sofia_IMG_0379.jpg
+sign.jpg    https://commons.wikimedia.org/wiki/File:Street_sign_in_Astana_01.jpg
+cafe.jpg    https://commons.wikimedia.org/wiki/File:Pellini_Coffee_storefront_with_parked_scooter_in_Ningbo,_China.jpg
+The *_blur.jpg and *_restored.jpg files are produced from these by make_samples.py.
