@@ -1,0 +1,14 @@
+/* Design tokens. Two surfaces: a light printed "sheet" for the site, neutral untinted grey for the studio. One accent. */
+@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  --paper:#f4f3ef; --ink:#141414; --ink2:#55544f; --ink3:#8d8b85; --rule:#d8d6cf; --tile:#eae8e2;
+  --accent:#ff4f1a;
+  --sans:Geist,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --mono:"Geist Mono",ui-monospace,Consolas,monospace;
+  --pad:clamp(20px,4vw,56px);
+}
+
+/* Studio surface: neutral greys only; colour = function. */
+body.in-studio{--bg:#1a1a1a;--panel:#202020;--ctl:#2a2a2a;--ctl2:#333;--ln:#303030;--tx:#e4e4e4;--tx2:#9a9a9a;--tx3:#6a6a6a;--canvas:#2b2b2b}
