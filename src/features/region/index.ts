@@ -211,6 +211,8 @@ export const mount: FeatureMount = (app: AppContext) => {
   window.addEventListener('keydown', (e) => {
     const b = bounds();
     if (!b || e.ctrlKey || e.metaKey || e.altKey || overlay.getClientRects().length === 0) return;
+    // A modal dialog owns the keyboard: its Escape must not also clear the region behind it.
+    if (document.querySelector('dialog[open]')) return;
     if (e.key === 'Escape') {
       if (isTextEntry(e.target)) return;
       if (drag) cancelDrag();

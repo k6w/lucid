@@ -5,3 +5,6 @@ __pycache__/
 *.log
 .vite/
 coverage/
+test-results/
+playwright-report/
+blob-report/
