@@ -1,5 +1,6 @@
+import { basename } from 'node:path';
 import {
-  canvasSignature, downloadBytes, engine, expect, hudStatus, loadSample, num, pixelStats, pngSize, readout, renderFull,
+  canvasSignature, downloadBytes, engine, expect, hudStatus, loadSample, num, openClassicalStudio, photo, pixelStats, pngSize, readout, renderFull, sample,
   test, uploadFile, useWiener,
 } from './helpers';
 
@@ -11,7 +12,7 @@ test.describe('studio: sample, detection, render, export', () => {
     await expect(page.getByRole('img', { name: 'Original image' })).toBeVisible();
     await expect(page.getByLabel('Deblurred result')).toBeVisible();
 
-    // Wiener keeps this quick; the sample itself starts on Richardson-Lucy.
+    // Wiener keeps this quick; the sample itself starts on the neural engine.
     await useWiener(page);
     await expect.poll(() => hudStatus(page).textContent(), { timeout: 30_000 }).toMatch(/^Preview · /);
 
@@ -21,9 +22,9 @@ test.describe('studio: sample, detection, render, export', () => {
     expect(s.gradResult, 'result is sharper').toBeGreaterThan(s.gradOriginal * 1.05);
   });
 
-  for (const [file, size, angle] of [['police_blur.jpg', 26, 4], ['cafe_blur.jpg', 16, 40]] as const) {
-    test(`uploading ${file} detects ${size} px at ${angle}°`, async ({ page }) => {
-      await page.goto('/#/studio');
+  for (const [file, size, angle] of [[sample('police_blur.jpg'), 26, 4], [photo('cafe_blur.jpg'), 16, 40]] as const) {
+    test(`uploading ${basename(file)} detects ${size} px at ${angle}°`, async ({ page }) => {
+      await openClassicalStudio(page);
       await uploadFile(page, file);
       await expect(hudStatus(page)).toHaveText(/^Preview · /, { timeout: 60_000 });
 
@@ -40,8 +41,8 @@ test.describe('studio: sample, detection, render, export', () => {
   }
 
   test('a sharp photo reports no clear blur and is left untouched', async ({ page }) => {
-    await page.goto('/#/studio');
-    await uploadFile(page, 'police.jpg');
+    await openClassicalStudio(page);
+    await uploadFile(page, sample('police.jpg'));
     await expect(hudStatus(page)).toHaveText('No clear blur found', { timeout: 60_000 });
     await expect(page.getByText(/No clear blur found, so the image is shown as it is/)).toBeVisible();
     await expect(page.locator('#src')).toHaveText('No blur');

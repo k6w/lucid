@@ -3,9 +3,9 @@ import { expect, test } from './helpers';
 test.describe('landing page', () => {
   test('renders, the hero compare slider moves, and Open studio goes to the studio', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Motion blur is math.');
-    await expect(page.getByRole('img', { name: 'Police car photographed with motion blur' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Pick the solver that fits the frame.' })).toBeAttached();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Undo motion blur.');
+    await expect(page.getByRole('img', { name: 'Restaurant menu board at night, blurred by camera shake' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What it cannot give back.' })).toBeAttached();
 
     // Both hero images actually decoded.
     const broken = await page.locator('#heroCmp img').evaluateAll((imgs) =>

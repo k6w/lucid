@@ -7,6 +7,8 @@ export { expect };
 
 export const sample = (name: string): string =>
   fileURLToPath(new URL(`../../public/samples/${name}`, import.meta.url));
+/** Test-only photographs (see tests/e2e/photos/CREDITS.txt). */
+export const photo = (name: string): string => fileURLToPath(new URL(`./photos/${name}`, import.meta.url));
 export const sampleBytes = (name: string): Buffer => readFileSync(sample(name));
 export const sha256 = (data: Uint8Array): string => createHash('sha256').update(data).digest('hex');
 
@@ -37,22 +39,29 @@ export async function openStudio(page: Page): Promise<void> {
 /** Studio status line ("Preview · 1.2 s", "No clear blur found"). It is a role=status without a name. */
 export const hudStatus = (page: Page): Locator => page.locator('#hState');
 
-export async function loadSample(page: Page, name: 'police' | 'sign' | 'cafe'): Promise<void> {
+export async function loadSample(page: Page, name: 'street' | 'menu' | 'police'): Promise<void> {
   await page.locator(`.sthumbs [data-sample="${name}"]`).click();
-  // Samples open on Richardson-Lucy, which is slow; callers switch engine and wait for their own preview.
+  // Samples open on the neural engine; callers that test the classical ones switch and wait for their own preview.
   await expect(page.locator('#hDim')).toHaveText(/\d+ × \d+/, { timeout: 30_000 });
 }
 
 export async function uploadFile(page: Page, file: string): Promise<void> {
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Choose a file' }).click();
-  await (await chooser).setFiles(sample(file));
+  await (await chooser).setFiles(file);
 }
 
 export const engine = (page: Page, name: 'Wiener' | 'R–Lucy' | 'Tikhonov'): Locator =>
-  page.getByRole('radiogroup', { name: 'Engine' }).getByRole('radio', { name });
+  page.getByRole('radiogroup', { name: 'Solver' }).getByRole('radio', { name });
+
+/** Opens the studio as a returning visitor whose last engine was Wiener, so uploads are measured. */
+export async function openClassicalStudio(page: Page): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('lucid.settings.v2', JSON.stringify({ method: 'wiener' })));
+  await openStudio(page);
+}
 
 export async function useWiener(page: Page): Promise<void> {
+  await page.getByRole('radiogroup', { name: 'Engine' }).getByRole('radio', { name: 'Classical' }).click();
   await engine(page, 'Wiener').click();
   await expect(engine(page, 'Wiener')).toHaveClass(/\bon\b/);
 }

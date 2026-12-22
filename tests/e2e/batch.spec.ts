@@ -1,9 +1,9 @@
-import { downloadBytes, expect, hudStatus, pngSize, readZip, sample, test, uploadFile } from './helpers';
+import { downloadBytes, expect, hudStatus, openClassicalStudio, photo, pngSize, readZip, sample, test, uploadFile } from './helpers';
 
 test('batch: two images, Wiener, zip with two PNGs and a manifest', async ({ page }) => {
-  await page.goto('/#/studio');
-  // A sharp photo leaves the default engine (Wiener) and kernel in place and is quick to open.
-  await uploadFile(page, 'police.jpg');
+  await openClassicalStudio(page);
+  // A sharp photo leaves the engine (Wiener) and kernel in place and is quick to open.
+  await uploadFile(page, sample('police.jpg'));
   await expect(hudStatus(page)).toHaveText('No clear blur found', { timeout: 60_000 });
 
   await page.getByRole('button', { name: 'Batch' }).click();
@@ -13,7 +13,7 @@ test('batch: two images, Wiener, zip with two PNGs and a manifest', async ({ pag
 
   const chooser = page.waitForEvent('filechooser');
   await dialog.getByRole('button', { name: 'Choose images…' }).click();
-  await (await chooser).setFiles([sample('police_blur.jpg'), sample('cafe_blur.jpg')]);
+  await (await chooser).setFiles([sample('police_blur.jpg'), photo('cafe_blur.jpg')]);
   await expect(dialog.getByRole('list').getByRole('listitem')).toHaveCount(2);
 
   await dialog.getByRole('button', { name: 'Run batch' }).click();

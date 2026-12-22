@@ -1,4 +1,4 @@
-import { expect, hudStatus, loadSample, pixelStats, test, uploadFile, useWiener, type Page, type Rect } from './helpers';
+import { expect, hudStatus, loadSample, openClassicalStudio, pixelStats, sample, test, uploadFile, useWiener, type Page, type Rect } from './helpers';
 
 /** Drags a box over the image with the real mouse, from/to fractions of the displayed image. */
 async function drawRegion(page: Page, from: [number, number], to: [number, number]): Promise<void> {
@@ -54,8 +54,8 @@ test.describe('region', () => {
   });
 
   test('Escape does not clear the region while a dialog is open', async ({ page }) => {
-    await page.goto('/#/studio');
-    await uploadFile(page, 'police.jpg');
+    await openClassicalStudio(page);
+    await uploadFile(page, sample('police.jpg'));
     await expect(hudStatus(page)).toHaveText('No clear blur found', { timeout: 60_000 });
     await drawRegion(page, [0.2, 0.2], [0.5, 0.5]);
     const region = await regionFields(page);
@@ -77,8 +77,8 @@ test.describe('region', () => {
   // Regression: the Batch dialog let Escape reach the region's window-level key handler, so closing
   // it also cleared the region.
   test('Escape that closes the Batch dialog does not clear the region', async ({ page }) => {
-    await page.goto('/#/studio');
-    await uploadFile(page, 'police.jpg');
+    await openClassicalStudio(page);
+    await uploadFile(page, sample('police.jpg'));
     await expect(hudStatus(page)).toHaveText('No clear blur found', { timeout: 60_000 });
     await drawRegion(page, [0.2, 0.2], [0.5, 0.5]);
     const region = await regionFields(page);

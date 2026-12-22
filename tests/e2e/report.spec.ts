@@ -18,9 +18,9 @@ test('case report: JSON settings, PNG hash, and the Verify tab', async ({ page }
   expect(png.name).toBe('police-enhanced.png');
 
   const report = JSON.parse(json.bytes.toString('utf8'));
-  expect(report.schemaVersion).toBe(1);
+  expect(report.schemaVersion).toBe(2);
   expect(report.case).toMatchObject({ reference: 'CASE-42', operator: 'Tester' });
-  expect(report.settings).toMatchObject({ blurKind: 'motion', size: 26, angle: 4, method: 'wiener', iterations: null, region: null });
+  expect(report.settings).toMatchObject({ blurKind: 'motion', size: 26, angle: 4, method: 'wiener', scale: null, model: null, iterations: null, region: null });
   expect(typeof report.settings.strength).toBe('number');
   expect(report.original).toMatchObject({ fileName: 'police.jpg', width: 1920, height: 1227, sha256: sha256(sampleBytes('police_blur.jpg')) });
   expect(report.enhanced).toMatchObject({ width: 1920, height: 1227, mediaType: 'image/png', byteSize: png.bytes.length });
@@ -39,6 +39,6 @@ test('case report: JSON settings, PNG hash, and the Verify tab', async ({ page }
   // The original file verifies as the original; a different image does not match.
   await dialog.getByLabel(/Drop the report JSON/).setInputFiles({ name: 'orig.jpg', mimeType: 'image/jpeg', buffer: sampleBytes('police_blur.jpg') });
   await expect(result).toContainText('Matches the original');
-  await dialog.getByLabel(/Drop the report JSON/).setInputFiles({ name: 'other.jpg', mimeType: 'image/jpeg', buffer: sampleBytes('cafe_blur.jpg') });
+  await dialog.getByLabel(/Drop the report JSON/).setInputFiles({ name: 'other.jpg', mimeType: 'image/jpeg', buffer: sampleBytes('menu_blur.jpg') });
   await expect(result).toContainText('Does not match');
 });

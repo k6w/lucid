@@ -110,6 +110,7 @@ export default defineConfig({
   // Picks the ONNX Runtime entry that loads its WebAssembly from ort/ instead of bundling it.
   resolve: { conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions] },
   server: { headers: ISOLATION },
+  preview: { headers: ISOLATION },
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
