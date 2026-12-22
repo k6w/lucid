@@ -2,6 +2,7 @@ import { expect, sampleBytes, test } from './helpers';
 
 test.describe('landing page', () => {
   test('renders, the hero compare slider moves, and Open studio goes to the studio', async ({ page }) => {
+    await page.mouse.move(40, 400);
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Motion blur, undone.');
     await expect(page.getByRole('img', { name: 'People walking past a shop front, blurred by motion' })).toBeVisible();
@@ -12,7 +13,8 @@ test.describe('landing page', () => {
     expect(broken).toBe(0);
 
     const slider = page.getByRole('slider', { name: 'Compare blurred and restored' });
-    // It opens with the line between the two halves of the headline.
+    // It opens with the line between the two halves of the headline, even under a resting mouse.
+    await page.mouse.move(40, 400);
     await expect(slider).toHaveAttribute('aria-valuenow', /^5[5-9]$/);
     await slider.scrollIntoViewIfNeeded();
     const box = (await slider.boundingBox())!;

@@ -47,24 +47,34 @@ export function mountHeroCompare(el: HTMLElement, track: HTMLElement, headline: 
   track.setAttribute('aria-label', 'Compare blurred and restored');
   track.setAttribute('aria-valuemin', '0');
   track.setAttribute('aria-valuemax', '100');
+  let touched = false;
   track.addEventListener('pointerdown', (e) => {
+    touched = true;
     track.setPointerCapture(e.pointerId);
     follow(e);
   });
-  // A mouse only has to point; a finger drags.
-  track.addEventListener('pointermove', follow);
+  // A mouse only has to point; a finger drags. Browsers also report a move when the page appears under
+  // a resting mouse, which must not cut the opening short, so the first position only counts as a start.
+  let from: { x: number; y: number } | null = null;
+  track.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && !touched) {
+      from ??= { x: e.clientX, y: e.clientY };
+      if (from.x === e.clientX && from.y === e.clientY) return;
+    }
+    touched = true;
+    follow(e);
+  });
   track.addEventListener('keydown', (e) => {
     const step = e.shiftKey ? 10 : 2;
     if (e.key === 'ArrowLeft') set(pos - step);
     else if (e.key === 'ArrowRight') set(pos + step);
     else return;
+    touched = true;
     e.preventDefault();
   });
   track.setAttribute('aria-valuenow', String(pos));
   // The opening moment: all blurred, then the sharp half sweeps in once everything can be drawn.
   const ready = [...[...el.querySelectorAll('img')].map((i) => i.decode()), document.fonts.ready];
-  let touched = false;
-  track.addEventListener('pointermove', () => (touched = true), { once: true });
   void Promise.allSettled(ready).then(() => setTimeout(() => !touched && set(gap(headline) ?? pos), 350));
 }
 
