@@ -22,8 +22,8 @@ let inUse = false;
 
 /** Anything done in the studio counts, and so do images arriving on the landing page. Reading it does not. */
 export function noteUse(e: Event): void {
-  const onSample = e.target instanceof Element && !!e.target.closest('[data-sample]');
-  if (onSample || location.hash.startsWith('#/studio') || /^(drag|drop|paste)/.test(e.type)) inUse = true;
+  const starts = e.target instanceof Element && !!e.target.closest('[data-sample], [data-pick]');
+  if (starts || location.hash.startsWith('#/studio') || /^(drag|drop|paste)/.test(e.type)) inUse = true;
 }
 
 /** Resolves once the newest worker is in charge. On a return visit the active one may be from an older deploy. */

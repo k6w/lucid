@@ -33,7 +33,7 @@ export const test = base.extend<{ problems: string[] }>({
 
 export async function openStudio(page: Page): Promise<void> {
   await page.goto('/#/studio');
-  await expect(page.getByRole('heading', { name: 'Drop a blurred image' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Drop a photo' })).toBeVisible();
 }
 
 /** Studio status line ("Preview · 1.2 s", "No clear blur found"). It is a role=status without a name. */
@@ -47,7 +47,7 @@ export async function loadSample(page: Page, name: 'street' | 'menu' | 'police')
 
 export async function uploadFile(page: Page, file: string): Promise<void> {
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Choose a file' }).click();
+  await page.getByRole('button', { name: 'Open a photo' }).click();
   await (await chooser).setFiles(file);
 }
 

@@ -6,7 +6,7 @@ import './report.css';
 export const mount: FeatureMount = (app) => {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'sb';
+  button.className = 'sb flat rp-tool';
   button.textContent = 'Report';
   button.disabled = true;
   const dialog = createReportDialog(app);

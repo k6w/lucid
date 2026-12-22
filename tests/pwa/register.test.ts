@@ -62,6 +62,7 @@ describe('the one reload that gets CPU threads', () => {
 
   it.each([
     ['a sample was clicked', '', event('click', new FakeElement(true))],
+    ['the file picker was opened', '', event('click', new FakeElement(true))],
     ['an image was dropped on the landing page', '', event('drop')],
     ['anything was clicked in the studio', '#/studio', event('click')],
   ])('does not happen once %s, even after leaving the studio', async (_name, hash, e) => {

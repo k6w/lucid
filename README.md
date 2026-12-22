@@ -2,7 +2,7 @@
 
 # Lucid
 
-**Undo motion blur. On your own device.**
+**Motion blur, undone.**
 
 Restore photographs blurred by a shaking hand or a moving subject, in your browser. No upload, no server, no account.
 

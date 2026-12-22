@@ -52,7 +52,7 @@ export function createReportDialog(app: AppContext): ReportDialog {
   const ref = el('input', { type: 'text', autocomplete: 'off' });
   const operator = el('input', { type: 'text', autocomplete: 'off' });
   const notes = el('textarea', { rows: '3' });
-  const privacy = el('p', { class: 'rp-hint' }, 'Optional. Nothing typed here is stored or sent anywhere; it only goes into the exported files.');
+  const privacy = el('p', { class: 'rp-hint' }, 'Optional. Saved only in the files you export.');
   const actions = el('div', { class: 'rp-actions' });
   const btnHtml = el('button', { type: 'button', class: 'sb go' }, 'Download report (HTML)');
   const btnJson = el('button', { type: 'button', class: 'sb' }, 'Download data (JSON)');
@@ -92,11 +92,11 @@ export function createReportDialog(app: AppContext): ReportDialog {
   const ver = el('div', { class: 'rp-pane', role: 'tabpanel', hidden: '' });
   const drop = el('label', { class: 'rp-drop' });
   const pick = el('input', { type: 'file', multiple: '', accept: '.json,application/json,image/*' });
-  drop.append(el('span', {}, 'Drop the report JSON and an image here, or choose files'), pick);
+  drop.append(el('span', {}, 'Drop the report JSON and an image'), pick);
   const slotReport = el('p', { class: 'rp-slot mono' }, 'Report JSON: none');
   const slotImage = el('p', { class: 'rp-slot mono' }, 'Image: none');
   const result = el('div', { class: 'rp-result', role: 'status', 'aria-live': 'polite' });
-  const verHint = el('p', { class: 'rp-hint' }, 'To check the enhanced image, use the exact PNG saved with "Enhanced image (PNG)" on the Export tab. Re-exporting from the studio can produce different bytes.');
+  const verHint = el('p', { class: 'rp-hint' }, 'Use the PNG saved from the Export tab.');
   ver.append(verHint, drop, slotReport, slotImage, result);
 
   let report: ReportData | null = null;

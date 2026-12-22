@@ -32,7 +32,7 @@ test.describe('studio: sample, detection, render, export', () => {
       await expect(page.locator('#src')).toHaveText('Detected');
       expect(Math.abs(num(await readout(page, 'Size').textContent()) - size), 'size error (px)').toBeLessThanOrEqual(3);
       expect(Math.abs(num(await readout(page, 'Angle').textContent()) - angle), 'angle error (°)').toBeLessThanOrEqual(5);
-      await expect(page.getByText(/No clear blur found, so/)).toBeHidden();
+      await expect(page.getByText(/No clear blur found\. If/)).toBeHidden();
 
       const s = await pixelStats(page);
       expect(s.inside, 'the detected kernel was applied').toBeGreaterThan(2);
@@ -44,7 +44,7 @@ test.describe('studio: sample, detection, render, export', () => {
     await openClassicalStudio(page);
     await uploadFile(page, sample('police.jpg'));
     await expect(hudStatus(page)).toHaveText('No clear blur found', { timeout: 60_000 });
-    await expect(page.getByText(/No clear blur found, so the image is shown as it is/)).toBeVisible();
+    await expect(page.getByText(/No clear blur found\. If/)).toBeVisible();
     await expect(page.locator('#src')).toHaveText('No blur');
 
     const s = await pixelStats(page);

@@ -26,7 +26,6 @@ export const TEMPLATE = `
       <div class="bt-drop" data-ref="dropImg">
         <p>Drop photos here</p>
         <button type="button" class="sb" data-ref="pickImg">Choose images…</button>
-        <p class="bt-note">JPEG, PNG or WebP, any size. Each is rendered at full resolution and saved as PNG.</p>
       </div>
       <input type="file" accept="image/*" multiple hidden data-ref="fileImg">
     </div>
@@ -34,7 +33,7 @@ export const TEMPLATE = `
       <div class="bt-drop" data-ref="dropVid">
         <p>Drop a video here</p>
         <button type="button" class="sb" data-ref="pickVid">Choose a video…</button>
-        <p class="bt-note">Any file this browser plays, usually MP4 (H.264) or WebM. Frames are taken by seeking, at the video’s full size.</p>
+        <p class="bt-note">MP4 or WebM.</p>
       </div>
       <input type="file" accept="video/*" hidden data-ref="fileVid">
       <div class="bt-vid" data-ref="vidBox" hidden>
@@ -63,7 +62,7 @@ export const TEMPLATE = `
     <div class="bt-qhead"><h3 id="bt-q-h">Queue <span data-ref="count" class="bt-count"></span></h3>
       <button type="button" class="sb flat" data-ref="clear">Clear queue</button></div>
     <ol class="bt-list" data-ref="list"></ol>
-    <p class="bt-empty" data-ref="empty">Nothing queued. Add photos or video frames; they run one at a time with the settings above, and you can download them as one zip.</p>
+    <p class="bt-empty" data-ref="empty">Nothing queued yet.</p>
   </section>
 </div>
 <footer class="bt-foot">

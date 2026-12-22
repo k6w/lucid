@@ -57,6 +57,7 @@ export const mount: FeatureMount = (app: AppContext) => {
   clear.type = 'button';
   clear.textContent = 'Clear';
   const hint = el('p', 'rg-hint', block);
+  hint.textContent = 'Drag on the photo.';
   const grid = el('div', 'rg-fields', block);
   const inputs = {} as Record<(typeof FIELDS)[number][0], HTMLInputElement>;
   for (const [key, label] of FIELDS) {
@@ -102,7 +103,10 @@ export const mount: FeatureMount = (app: AppContext) => {
         n.style.cssText = `left:${c.x}px;top:${c.y}px`;
       }
     }
-    hint.textContent = !img ? 'Open an image first.' : r ? `Deblurring this ${r.width} × ${r.height} px area only.` : active ? 'Drag on the image to draw a box.' : 'Press R, then drag on the image to deblur just one area.';
+    // Nothing to set until there is a box, or one is about to be drawn.
+    block.hidden = !r && !active;
+    grid.hidden = !r;
+    hint.hidden = !!r;
     for (const [key] of FIELDS) {
       const input = inputs[key];
       input.disabled = !r;

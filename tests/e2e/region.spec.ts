@@ -26,7 +26,7 @@ test.describe('region', () => {
     await expect.poll(() => hudStatus(page).textContent(), { timeout: 30_000 }).toMatch(/^Preview · /);
 
     await drawRegion(page, [0.3, 0.3], [0.6, 0.6]);
-    await expect(page.getByText(/Deblurring this \d+ × \d+ px area only/)).toBeVisible();
+    await expect(page.getByLabel('Width')).toBeVisible();
     const region = await regionFields(page);
     expect(region.width).toBeGreaterThan(300);
     expect(region.height).toBeGreaterThan(200);
@@ -48,7 +48,7 @@ test.describe('region', () => {
 
     // Escape on the page clears the region and shows the whole frame again.
     await page.keyboard.press('Escape');
-    await expect(page.getByText('Drag on the image to draw a box.')).toBeVisible();
+    await expect(page.getByText('Drag on the photo.')).toBeVisible();
     await expect(page.getByLabel('Width', { exact: true })).toBeDisabled();
     await expect.poll(async () => (await pixelStats(page, region)).outside, { timeout: 30_000 }).toBeGreaterThan(1);
   });

@@ -1,5 +1,5 @@
 import type { ClassicMethod, DeblurParams } from '../engine/types';
-import { matchReadout, SCALE_LABEL, sliderFromStrength, strengthFromSlider, type StudioState } from '../app/state';
+import { matchReadout, sliderFromStrength, strengthFromSlider, type StudioState } from '../app/state';
 import { isDefaultSettings } from '../app/settings';
 import { drawDial, bindDial } from './dial';
 import { all, byId } from './dom';
@@ -69,8 +69,7 @@ export interface ControlsCallbacks {
 export function createControls(cb: ControlsCallbacks) {
   const kindSeg = byId('kindSeg'), methodSeg = byId('methodSeg');
   const engineSeg = byId('engineSeg'), scaleSeg = byId('scaleSeg');
-  const groups = { neural: byId('neuralF'), classic: [byId('classicHelp'), byId('kernelBlk'), byId('solverF'), byId('benchBlk')] };
-  const used = { scale: byId('rScale'), backend: byId('rBackend') };
+  const groups = { neural: byId('neuralF'), classic: [byId('kernelBlk'), byId('solverF'), byId('benchBlk')] };
   /** What "Classical" returns to. */
   let lastClassic: ClassicMethod = 'rl';
   const size = byId('size', HTMLInputElement), sizeN = byId('sizeN', HTMLInputElement);
@@ -120,9 +119,6 @@ export function createControls(cb: ControlsCallbacks) {
     setSegment(scaleSeg, String(p.scale));
     groups.neural.hidden = !neural;
     for (const el of groups.classic) el.hidden = neural;
-    const info = s.shown?.neural;
-    used.scale.textContent = info ? `${SCALE_LABEL[info.scale] ?? 'Reduced'}${p.scale === 0 ? ' (auto)' : ''}` : '—';
-    used.backend.textContent = info ? (info.backend === 'webgpu' ? 'GPU' : 'CPU') : '—';
     setIfIdle(size, p.size);
     setIfIdle(angle, p.angle);
     setIfIdle(sizeN, p.size);
