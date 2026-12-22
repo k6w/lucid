@@ -100,6 +100,7 @@ Measured in Chromium on an Apple M3 with other programs running, after the model
 | Neural engine | Preview | Full resolution |
 |---|---|---|
 | GPU, 670 × 760 | about 10 s | |
+| GPU, 1280 × 720 | 13 to 35 s, depending on what else is running | |
 | GPU, 1920 × 1227 | about 16 s | about 30 s |
 | CPU, 670 × 760 | 30 to 60 s | |
 
