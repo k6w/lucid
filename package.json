@@ -2,7 +2,7 @@
   "name": "lucid",
   "version": "0.1.0",
   "private": true,
-  "description": "Deblur photographs in the browser: Wiener, Richardson-Lucy and Tikhonov deconvolution.",
+  "description": "Undo motion blur in photographs, in the browser, with a neural network and classical solvers.",
   "type": "module",
   "scripts": {
     "dev": "vite",

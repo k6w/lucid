@@ -77,11 +77,16 @@ def finish(a, noise, seed, jpeg):
     return out
 
 
+def photo_path(name):
+    folder = ("public", "samples") if name == "police" else ("reference", "python", "photos")
+    return os.path.join(ROOT, *folder, name + ".jpg")
+
+
 cases = []
 seed = 1
 angle_i = 0
 for photo in ["police", "sign", "cafe"]:
-    src = Image.open(os.path.join(ROOT, "public", "samples", photo + ".jpg")).convert("RGB")
+    src = Image.open(photo_path(photo)).convert("RGB")
     src = src.resize((round(src.width * SCALE), round(src.height * SCALE)), Image.LANCZOS)
     for ci, (cx, cy) in enumerate(crop_centres(src)):
         half = SIZE // 2 + MARGIN
@@ -112,16 +117,15 @@ for photo in ["police", "sign", "cafe"]:
                 "angle": angle, "noise": noise, "jpeg": jpeg,
             })
 
-# --- full-resolution cases: the bundled samples are full-size photos blurred and saved as JPEG
-# quality 95 (make_samples.py), and JPEG removes the top frequencies, which the half-size crops
-# above do not show. Blur the whole photo, JPEG it, and keep the central 512 px patch: that is
+# --- full-resolution cases: full-size photos are usually saved as JPEG (quality 95 here), and JPEG
+# removes the top frequencies, which the half-size crops above do not show. Blur the whole photo, JPEG it, and keep the central 512 px patch: that is
 # exactly what the estimator analyses on the full image, so the crop gives the same answer.
 FULL = 512
 FULL_PLAN = [("sign", s) for s in (2, 3, 4, 5, 6)] + [("sign", 0)] + [
     (p, s) for p in ("police", "cafe") for s in (2, 4, 6)]
 fullres = []
 for photo, sigma in FULL_PLAN:
-    src = Image.open(os.path.join(ROOT, "public", "samples", photo + ".jpg")).convert("RGB")
+    src = Image.open(photo_path(photo)).convert("RGB")
     img = src if sigma == 0 else D.blur(src, "gaussian", sigma, 0, noise=0.001)
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=95)

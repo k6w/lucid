@@ -1,0 +1,3 @@
+Photographs from Wikimedia Commons, CC0. Used only to generate test fixtures; not part of the site.
+sign.jpg    https://commons.wikimedia.org/wiki/File:Street_sign_in_Astana_01.jpg
+cafe.jpg    https://commons.wikimedia.org/wiki/File:Pellini_Coffee_storefront_with_parked_scooter_in_Ningbo,_China.jpg

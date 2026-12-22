@@ -2,20 +2,19 @@
 
 # Lucid
 
-**Motion blur is math. So is undoing it.**
+**Undo motion blur. On your own device.**
 
-Deblur photographs in your browser. No upload, no server, no account.
+Restore photographs blurred by a shaking hand or a moving subject, in your browser. No upload, no server, no account.
 
 [**Open the live demo →**](https://k6w.github.io/lucid/)
 
 [![CI](https://github.com/k6w/lucid/actions/workflows/ci.yml/badge.svg)](https://github.com/k6w/lucid/actions/workflows/ci.yml)
 [![Deploy](https://github.com/k6w/lucid/actions/workflows/pages.yml/badge.svg)](https://github.com/k6w/lucid/actions/workflows/pages.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-141414)
 
 <br>
 
-<img src="docs/screenshots/studio.png" alt="The Lucid studio comparing a motion-blurred police car with the restored frame" width="920">
+<img src="docs/screenshots/studio.png" alt="The Lucid studio comparing a motion-blurred street scene with the restored frame" width="920">
 
 </div>
 
@@ -23,20 +22,20 @@ Deblur photographs in your browser. No upload, no server, no account.
 
 | Blurred | Restored |
 |:---:|:---:|
-| <img src="public/samples/police_blur.jpg" alt="Motion-blurred photograph of a police car" width="440"> | <img src="public/samples/police_restored.jpg" alt="The same photograph after deconvolution" width="440"> |
-| 26 px of horizontal motion blur | Richardson–Lucy, 60 iterations |
+| <img src="public/samples/menu_blur.jpg" alt="Night photograph of a menu board, blurred by camera shake" width="400"> | <img src="public/samples/menu_restored.jpg" alt="The same photograph after restoration" width="400"> |
+| A real hand-held night shot | Restored by Lucid, default settings |
 
 ## What it does
 
-When a camera or its subject moves during an exposure, every point of light is smeared along the same path. That smear is a convolution with a known shape, and a convolution can be inverted. Lucid measures the smear, then divides it back out.
-
-- **Detects the blur for you.** Type, length and direction are read from the image's own frequency spectrum.
-- **Three solvers.** Wiener for instant results, Richardson–Lucy for the cleanest detail, Tikhonov for noisy or compressed frames.
-- **Live preview.** Drag a slider or the kernel dial and watch the frame sharpen.
-- **Region select.** Draw a box around a plate or a sign and deblur only that, at full resolution.
+- **Handles real motion blur.** A neural network trained on blurred and sharp photo pairs undoes curved camera shake, and subjects moving against a still background.
+- **Measures the smear for you.** Auto tries four working scales on the busiest parts of the photo and keeps the sharpest.
+- **Runs on your machine.** On the GPU through WebGPU, or on the CPU when there is none. Photos never leave the device.
+- **Region select.** Draw a box around one moving object and restore only that.
 - **Batch and video.** Run the same settings over a folder of photos or over frames pulled from a clip, and download a zip.
 - **Case reports.** Export a printable record with the original, the result, the exact settings and SHA-256 hashes, and verify files against it later.
-- **Private by construction.** Everything runs in a Web Worker on your machine. The page makes no network requests with your images.
+- **Classical solvers too.** Wiener, Richardson–Lucy and Tikhonov remain for one straight, even smear and for missed focus.
+
+The first use downloads the model, about 69 MB, and a 28 MB runtime. Both are cached, and the studio then works offline.
 
 ## The studio
 
@@ -47,18 +46,37 @@ When a camera or its subject moves during an exposure, every point of light is s
 | Open an image | Drop it, paste it, or choose a file |
 | Compare | Drag the divider, or hold <kbd>Space</kbd> to see the original |
 | Zoom and pan | Scroll to zoom, drag to pan, <kbd>F</kbd> to fit, <kbd>1</kbd> for actual pixels |
-| Set the blur angle | Drag the kernel dial |
+| Still smeared | Pick a longer **Blur length** |
+| Set the blur angle | Choose **Classical**, then drag the kernel dial |
 | Select a region | <kbd>R</kbd>, then drag; arrow keys nudge, <kbd>Esc</kbd> clears |
 | Keep a result | **Render full quality** adds it to the filmstrip |
 | Chain passes | Double-click a filmstrip result to use it as the new input |
 
 ## How it works
 
-A blurred photograph $y$ is the sharp scene $x$ convolved with a blur kernel $h$, plus noise:
+### Neural engine
 
-$$y = h * x + n$$
+The network is [NAFNet](https://github.com/megvii-research/NAFNet) (64 channels) with the [UniMotionDeblur weights](https://huggingface.co/XintianMao1997/UniMotionDeblur), trained on seven motion-blur datasets. Lucid runs it with [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/).
 
-In the frequency domain the convolution becomes a multiplication, $Y = H \cdot X + N$, so recovering $X$ is a carefully regularised division.
+1. **Load.** The weights are stored at 8 bits per output channel, checked against their SHA-256, and expanded in the browser.
+2. **Measure.** The network undoes smears of up to about 30 px. Longer ones are restored on a reduced copy, where the smear is shorter, at the price of fine detail.
+3. **Restore.** The photo is processed in overlapping tiles whose borders are blended together, so a large photo needs no more GPU memory than a small one.
+
+Quality on frames from the GoPro test set, which have a sharp original to compare with (PSNR in dB, higher is better):
+
+| Frame | Blurred | Previous Lucid | Neural engine |
+|---|---|---|---|
+| 0384 | 25.42 | 24.73 | **30.44** |
+| 0410 | 29.48 | 13.33 | **34.30** |
+| 0854 | 21.99 | 21.92 | **30.55** |
+| 0868 | 21.36 | 24.36 | **30.34** |
+| 0881 | 21.91 | 21.54 | **34.49** |
+
+These frames are from the test split, but the network was trained on GoPro's training split. Expect less on photographs unlike it. The browser result is tested against the original PyTorch network.
+
+### Classical engine
+
+A photograph $y$ with one uniform blur is the sharp scene $x$ convolved with a kernel $h$, plus noise: $y = h * x + n$. In the frequency domain that is a multiplication, so recovering $x$ is a regularised division.
 
 | Solver | Update | Use it when |
 |---|---|---|
@@ -66,37 +84,18 @@ In the frequency domain the convolution becomes a multiplication, $Y = H \cdot X
 | **Richardson–Lucy** | $x_{k+1} = x_k \cdot \left( \tilde{h} * \dfrac{y}{h * x_k} \right)$ | The frame is clean and you want the most detail. Iterative and slower. |
 | **Tikhonov** | $\hat{X} = \dfrac{\overline{H}}{\lvert H \rvert^2 + \lambda \lvert L \rvert^2}\, Y$ | The frame is noisy or heavily compressed. Penalises roughness. |
 
-**Detection** works on the same idea in reverse. A linear motion blur multiplies the spectrum by a sinc, which leaves evenly spaced dark stripes perpendicular to the motion; their orientation gives the angle and their spacing gives the length. A focus blur dims every direction alike, and the rate of fall-off gives its size.
-
-On a 90-image evaluation set built from the sample photographs:
-
-| | Result |
-|---|---|
-| Blur type identified correctly | 100% |
-| Motion angle error, median | 0.5° |
-| Motion length error, median | 0.7% |
-| Focus blur size error, median | 2.5% |
-| Sharp images flagged as blurred | 0% |
-
-These figures are for synthetic blur applied to small crops of real photographs. Blur from an actual camera is messier and will be estimated less accurately. On the three full-size sample photographs, the two motion blurs are read to within 0.5 px and 1°, and the focus-blurred street sign is read as σ 4.0 px against a true σ 4 px. Treat a detected value as a starting point and fine-tune it by eye.
+**Detection** reads the kernel from the spectrum: a straight smear leaves evenly spaced dark stripes whose direction and spacing give its angle and length, and a focus blur dims every direction alike. It is accurate on blur added by computer (median errors 0.5° and 0.7% on the 90-image test set) and unreliable on real camera blur.
 
 ## What it cannot do
 
-- **It cannot invent detail.** If the blur destroyed the information, no setting brings it back. Lucid never fills gaps with plausible-looking guesses, which is why it uses classical deconvolution and not a generative model.
-- **It assumes one uniform blur.** A straight-line motion or a Gaussian focus blur across the whole frame. Curved camera shake, a moving object against a still background, and depth-dependent focus blur only partly fit.
-- **Noise and compression set the ceiling.** Heavy JPEG artifacts get amplified along with the detail.
-- **A result is an enhancement, not a measurement.** Keep the original, record the settings, and treat a restored frame as a lead to be confirmed.
+- **Check anything that matters.** The network can produce a sharp result that is wrong, above all in small text, digits and faces. Do not identify a person or read a plate from the restored image alone.
+- **Very long smears stay unreadable.** Past roughly 60 px the detail is gone, and no setting brings it back.
+- **Missed focus is not motion blur.** The network was not trained for it. Use Classical, then Focus.
+- **The classical solvers assume one uniform blur.** On curved shake or a single moving object they leave ringing and ghost edges.
 
 ## Performance
 
-Measured on a 1920 × 1227 photograph.
-
-| | Preview (640 px) | Full resolution |
-|---|---|---|
-| Wiener (Tikhonov is the same single pass) | under 0.2 s | about 0.5 to 1 s |
-| Richardson–Lucy, 30 iterations | about 2 s | 15 to 25 s |
-
-Richardson–Lucy at full resolution is the slow path: each iteration is four 2D FFTs per colour channel in plain JavaScript. Use a region to keep it quick, or find the settings with Wiener first.
+@@PERF@@
 
 ## Run it locally
 
@@ -114,35 +113,40 @@ npm run dev
 | `npm run dev` | Start the dev server |
 | `npm run check` | Type-check, run every test, and build |
 | `npm test` | Run the test suite |
+| `npm run test:e2e` | Run the browser tests against a production build |
 | `npm run build` | Build the static site into `dist/` |
 
-Pushing to `main` deploys `dist/` to GitHub Pages.
+Pushing to `main` deploys `dist/` to GitHub Pages. The site is static files only. GitHub Pages cannot send the headers that multi-threaded WebAssembly needs, so the service worker adds them; a visitor without WebGPU sees one automatic reload on the first visit.
 
 ## Project layout
 
 ```
 src/
-  engine/        Pure typed-array maths: FFT, kernels, the three solvers, the pipeline
+  engine/        Pure typed-array maths: FFT, kernels, the classical solvers, the pipeline
     estimate/    Blur detection
-  worker/        Web Worker host and the client the UI talks to
+  neural/        Neural engine: model loading, tiles, working scale, backends
+  worker/        Web Worker hosts and the client the UI talks to
   app/           State store, studio session, and the context handed to features
   ui/            Router, viewer, controls, kernel dial, filmstrip, image loading
   features/
     region/      Region select
     batch/       Batch images and video frames, zip writer
     report/      Case report export and verification
+  pwa/           Service worker: offline use and isolation headers
   styles/        Design tokens and stylesheets
 tests/           Unit tests and reference fixtures
-reference/python The original NumPy implementation the engine is verified against
-public/          Fonts and sample photographs
+reference/python The NumPy implementation the classical engine is verified against
+tools/           Builds the model files from the published weights
+public/          Fonts, sample photographs and the model
 ```
 
-The engine has no dependencies and no DOM access, so it runs unchanged in a worker and in Node. Its solvers are tested against outputs of the NumPy reference and agree to about one part in a million.
+The classical engine has no dependencies and no DOM access, so it runs unchanged in a worker and in Node. Its solvers are tested against outputs of the NumPy reference and agree to about one part in a million.
 
 Each feature is a folder that exports a single `mount(app)` function and talks to the rest of the app only through the `AppContext` interface in `src/app/context.ts`.
 
 ## Credits
 
-Sample photographs are from Wikimedia Commons and are in the public domain under CC0. Sources are listed in [`public/samples/CREDITS.txt`](public/samples/CREDITS.txt). The blurred and restored versions were produced from them with this project.
-
-Typeset in [Geist](https://vercel.com/font), under the SIL Open Font License.
+- **Network:** [NAFNet](https://github.com/megvii-research/NAFNet) by Chen et al., MIT. Weights by [UniMotionDeblur](https://arxiv.org/abs/2610.12941), converted by [dbis](https://arxiv.org/abs/2612.10878), Apache 2.0. Changes made here are listed in [`public/models/NOTICE.txt`](public/models/NOTICE.txt).
+- **Runtime:** [ONNX Runtime](https://github.com/microsoft/onnxruntime), MIT.
+- **Sample photographs:** from the GoPro and RealBlur datasets (CC BY 4.0) and Wikimedia Commons (CC0). Sources are in [`public/samples/CREDITS.txt`](public/samples/CREDITS.txt).
+- **Type:** [Geist](https://vercel.com/font), SIL Open Font License.
