@@ -64,7 +64,7 @@ export function createFilmstrip(el: HTMLElement, cb: FilmstripCallbacks) {
     }
     const cells = [cell('Original', `${s.originalSize.width}×${s.originalSize.height}`, false, s.originalUrl, cb.onOriginal)];
     s.history.forEach((r, i) =>
-      cells.push(cell(`${i + 1}. ${METHOD_LABEL[r.params.method]}`, kernelDetail(r.params), r.id === s.activeId, thumb(r),
+      cells.push(cell(`${i + 1}. ${METHOD_LABEL[r.params.method]}`, kernelDetail(r.params, r.neural), r.id === s.activeId, thumb(r),
         () => cb.onSelect(r), () => cb.onReuse(r))),
     );
     el.replaceChildren(...cells);

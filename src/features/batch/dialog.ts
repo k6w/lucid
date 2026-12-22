@@ -1,8 +1,8 @@
 /** The Batch dialog: sources, queue, run loop and output. */
 import type { AppContext } from '../../app/context';
-import type { DeblurParams, Rect, RgbaImage } from '../../engine/types';
+import type { DeblurParams, EnginePhase, NeuralInfo, Rect, RgbaImage } from '../../engine/types';
 import { decodeImage, downloadBlob, encodePng, looksLikeImage, thumbnailUrl } from '../../ui/image-io';
-import { buildManifest, clampRegion, frameOutputName, imageOutputName, settingsSummary, uniqueName, type ManifestEntry } from './naming';
+import { buildManifest, clampRegion, frameOutputName, imageOutputName, manifestSettings, settingsSummary, uniqueName, type ManifestEntry } from './naming';
 import { createItem, formatMs, nextRunnable, summarize, transition, type QueueEvent, type QueueItem } from './queue';
 import { MAX_FRAMES, formatTime, planFrames, type FramePlan, type StepUnit } from './schedule';
 import { fileThumbUrl } from './thumbs';
@@ -28,6 +28,7 @@ interface Output {
   height: number;
   region: Rect | null;
   settings: DeblurParams;
+  neural?: NeuralInfo;
 }
 
 interface Entry {
@@ -369,6 +370,13 @@ export class BatchDialog {
       <div class="bt-act">${actions}</div>`;
   }
 
+  /** The neural engine's steps before it computes pixels, mostly the one-time model download. */
+  private renderPhase({ phase, fraction }: EnginePhase): void {
+    if (phase === 'download') this.ref('status').textContent = `Downloading the model, once ${Math.round(Math.min(1, Math.max(0, fraction)) * 100)}%`;
+    else if (phase !== 'restore') this.ref('status').textContent = phase === 'prepare' ? 'Starting the engine' : 'Measuring the blur';
+    else this.renderFooter();
+  }
+
   private update(e: Entry, ev: QueueEvent): void {
     e.item = transition(e.item, ev);
     if (ev.type === 'progress') {
@@ -481,9 +489,12 @@ export class BatchDialog {
       let pixels: RgbaImage | null = await this.pixelsFor(e, signal);
       const r = clampRegion(region, pixels.width, pixels.height);
       if (r === 'outside') throw new Error(`The selected region lies outside this ${pixels.width} × ${pixels.height} image`);
+      let neural: NeuralInfo | undefined;
       const result = await this.app.engine.deblur(pixels, params, {
         region: r ?? undefined,
         signal,
+        onInfo: (i) => (neural = i),
+        onPhase: (p) => this.renderPhase(p),
         onProgress: (f) => {
           if (e.item.status === 'running') this.update(e, { type: 'progress', fraction: f });
         },
@@ -496,7 +507,7 @@ export class BatchDialog {
         URL.revokeObjectURL(thumb);
         return;
       }
-      e.output = { blob, crc, width: result.width, height: result.height, region: r, settings: params };
+      e.output = { blob, crc, width: result.width, height: result.height, region: r, settings: params, neural };
       if (e.thumb) URL.revokeObjectURL(e.thumb);
       e.thumb = thumb;
       this.update(e, { type: 'done', ms: performance.now() - t0 });
@@ -528,7 +539,8 @@ export class BatchDialog {
           width: o.width,
           height: o.height,
           region: o.region,
-          settings: o.settings,
+          settings: manifestSettings(o.settings),
+          ...(o.neural ? { neural: o.neural } : {}),
           ms: Math.round(e.item.ms ?? 0),
         });
       }

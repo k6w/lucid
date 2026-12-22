@@ -3,6 +3,7 @@ import { downloadBlob } from '../../ui/image-io';
 import { buildBundle, saveText } from './bundle';
 import { parseReport, verifyFile, type VerifyOutcome } from './verify';
 import type { ReportData } from './model';
+import { kernelDetail, METHOD_LABEL } from '../../app/state';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -20,10 +21,11 @@ function field(label: string, control: HTMLInputElement | HTMLTextAreaElement | 
   return wrap;
 }
 
-const METHODS = { wiener: 'Wiener', rl: 'Richardson-Lucy', tikhonov: 'Tikhonov' } as const;
 const describe = (r: RenderRecord, i: number, n: number): string => {
   const t = new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  return `#${i + 1} ${i === n - 1 ? '(latest) ' : ''}${METHODS[r.params.method]}, ${r.params.kind} ${r.params.size}px${r.region ? ', region' : ''}, ${t}`;
+  const p = r.params;
+  const how = p.method === 'neural' ? kernelDetail(p, r.neural) : `${p.kind} ${p.size}px`;
+  return `#${i + 1} ${i === n - 1 ? '(latest) ' : ''}${METHOD_LABEL[p.method]}, ${how}${r.region ? ', region' : ''}, ${t}`;
 };
 
 export interface ReportDialog {

@@ -4,7 +4,7 @@ import { DEFAULT_PARAMS } from '../../../src/engine/types';
 import { escapeHtml } from '../../../src/features/report/escape';
 import { isSha256Hex, sha256Hex, toHex } from '../../../src/features/report/hash';
 import { renderReportHtml } from '../../../src/features/report/html';
-import { buildReport, enhancedFileName, reportToJson, SCHEMA_VERSION, STATEMENT, type ReportInput } from '../../../src/features/report/model';
+import { buildReport, enhancedFileName, NEURAL_STATEMENT, reportToJson, SCHEMA_VERSION, STATEMENT, type ReportInput } from '../../../src/features/report/model';
 import { matchHash, parseReport, verifyFile } from '../../../src/features/report/verify';
 
 const A = 'a'.repeat(64);
@@ -73,7 +73,7 @@ describe('buildReport', () => {
     expect(r.original).toMatchObject({ fileName: 'car.jpg', sha256: A, byteSize: 1000 });
     expect(r.enhanced).toEqual({ fileName: 'car-enhanced.png', mediaType: 'image/png', byteSize: 200, sha256: B, width: 8, height: 6 });
     expect(r.render).toEqual({ id: 'r1', renderedAt: '2026-03-04T05:06:07.000Z', elapsedMs: 124 });
-    expect(r.settings).toEqual({ blurKind: 'motion', size: 15, angle: 0, method: 'wiener', strength: 0.02, iterations: null, sharpen: 25, region: null });
+    expect(r.settings).toEqual({ blurKind: 'motion', size: 15, angle: 0, method: 'wiener', scale: null, backend: null, model: null, strength: 0.02, iterations: null, sharpen: 25, region: null });
     expect(r.statement).toBe(STATEMENT);
   });
   it('records iterations for Richardson-Lucy and the region', () => {
@@ -81,6 +81,18 @@ describe('buildReport', () => {
     expect(r.settings.strength).toBeNull();
     expect(r.settings.iterations).toBe(40);
     expect(r.settings.region).toEqual({ x: 1, y: 2, width: 3, height: 4 });
+  });
+  it('records the network instead of a kernel for neural renders', () => {
+    const neural = { scale: 0.5, backend: 'wasm' as const, model: 'nafnet-0123456789ab' };
+    const r = buildReport(input({ record: record({ params: { ...DEFAULT_PARAMS }, neural }) }));
+    expect(r.settings).toEqual({ blurKind: null, size: null, angle: null, method: 'neural', ...neural, strength: null, iterations: null, sharpen: 0, region: null });
+    expect(r.statement).toBe(NEURAL_STATEMENT);
+    const html = renderReportHtml(r, { original: 'data:image/png;base64,AAAA', enhanced: 'data:image/png;base64,BBBB' });
+    expect(html).toContain('Neural network');
+    expect(html).toContain('CPU (WebAssembly)');
+    expect(html).toContain('nafnet-0123456789ab');
+    expect(html).toContain(NEURAL_STATEMENT);
+    expect(html).not.toContain('Blur angle');
   });
   it('derives the enhanced file name', () => {
     expect(enhancedFileName('a.b.JPG')).toBe('a.b-enhanced.png');
@@ -137,6 +149,11 @@ describe('verify', () => {
     expect(parseReport('[]').ok).toBe(false);
     expect(parseReport(JSON.stringify({ ...report, schemaVersion: 99 }))).toMatchObject({ ok: false });
     expect(parseReport(JSON.stringify({ ...report, original: { sha256: 'xyz' } }))).toMatchObject({ ok: false });
+  });
+  it('still reads version 1 reports', () => {
+    const v1 = parseReport(JSON.stringify({ ...report, schemaVersion: 1 }));
+    expect(v1.ok).toBe(true);
+    if (v1.ok) expect(matchHash(v1.report, A)).toBe('original');
   });
   it('classifies hashes', () => {
     expect(matchHash(report, A)).toBe('original');

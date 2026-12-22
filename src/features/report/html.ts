@@ -1,4 +1,5 @@
 import { escapeHtml as e } from './escape';
+import { METHOD_LABEL, SCALE_LABEL } from '../../app/state';
 import type { ReportData } from './model';
 
 export interface ReportImages {
@@ -47,10 +48,6 @@ const fmtBytes = (n: number): string => `${n.toLocaleString('en-US')} bytes`;
 export function renderReportHtml(r: ReportData, images: ReportImages): string {
   const s = r.settings;
   const region = s.region;
-  const methodName = { wiener: 'Wiener filter', rl: 'Richardson-Lucy', tikhonov: 'Tikhonov' }[s.method] ?? s.method;
-  const blurName = s.blurKind === 'motion' ? 'Linear motion' : 'Gaussian';
-  const sizeLabel = s.blurKind === 'motion' ? 'Blur length' : 'Blur sigma';
-
   const caseRows = [
     row('Case reference', r.case.reference ? e(r.case.reference) : '—'),
     row('Operator', r.case.operator ? e(r.case.operator) : '—'),
@@ -72,13 +69,25 @@ export function renderReportHtml(r: ReportData, images: ReportImages): string {
       : '',
   ].join('');
 
+  const engineRows =
+    s.method === 'neural'
+      ? [
+          row('Engine', 'Neural network'),
+          row('Model', s.model ? e(s.model) : 'not recorded', 'm'),
+          row('Blur length setting', s.scale !== null ? `${e(SCALE_LABEL[s.scale] ?? 'Reduced')}, working scale ${e(s.scale)}` : 'not recorded'),
+          row('Ran on', s.backend === 'webgpu' ? 'GPU (WebGPU)' : s.backend === 'wasm' ? 'CPU (WebAssembly)' : 'not recorded'),
+        ]
+      : [
+          row('Blur type', s.blurKind === 'motion' ? 'Linear motion' : 'Gaussian'),
+          row(s.blurKind === 'motion' ? 'Blur length' : 'Blur sigma', `${e(s.size)} px`),
+          row('Blur angle', s.blurKind === 'motion' ? `${e(s.angle)}°` : 'not applicable'),
+          row('Engine', e(s.method === 'wiener' ? 'Wiener filter' : METHOD_LABEL[s.method].replace('–', '-'))),
+          s.strength !== null ? row('Strength', e(s.strength)) : '',
+          s.iterations !== null ? row('Iterations', e(s.iterations)) : '',
+        ];
+
   const settingRows = [
-    row('Blur type', e(blurName)),
-    row(sizeLabel, `${e(s.size)} px`),
-    row('Blur angle', s.blurKind === 'motion' ? `${e(s.angle)}°` : 'not applicable'),
-    row('Engine', e(methodName)),
-    s.strength !== null ? row('Strength', e(s.strength)) : '',
-    s.iterations !== null ? row('Iterations', e(s.iterations)) : '',
+    ...engineRows,
     row('Sharpen', s.sharpen ? `${e(s.sharpen)}%` : 'off'),
     row('Region', region ? `x ${e(region.x)}, y ${e(region.y)}, ${e(region.width)} × ${e(region.height)} px` : 'whole image'),
     row('Original dimensions', `${e(r.original.width)} × ${e(r.original.height)} px`),
