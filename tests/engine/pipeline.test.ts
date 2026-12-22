@@ -84,7 +84,7 @@ describe('deblur behaviour', () => {
   it('keeps the input alpha channel', async () => {
     const img = { ...sharp, data: new Uint8ClampedArray(sharp.data) };
     for (let i = 3; i < img.data.length; i += 4) img.data[i] = i % 7 === 0 ? 0 : 200;
-    const out = await deblurImage(img, { ...DEFAULT_PARAMS, ...kernel });
+    const out = await deblurImage(img, { ...DEFAULT_PARAMS, method: 'wiener', ...kernel });
     for (let i = 3; i < img.data.length; i += 4) expect(out.data[i]).toBe(img.data[i]);
   });
 

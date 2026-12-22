@@ -13,15 +13,15 @@ describe('settings persistence', () => {
     const params = { ...DEFAULT_PARAMS, method: 'rl' as const, iterations: 70, sharpen: 25, size: 40, angle: 12 };
     saveSettings(store, pickSettings(params, false));
     const raw = JSON.parse(store.data.get(SETTINGS_KEY)!);
-    expect(Object.keys(raw).sort()).toEqual(['iterations', 'live', 'method', 'sharpen', 'strength']);
-    expect(loadSettings(store)).toEqual({ method: 'rl', strength: 0.01, iterations: 70, sharpen: 25, live: false });
+    expect(Object.keys(raw).sort()).toEqual(['iterations', 'live', 'method', 'scale', 'sharpen', 'strength']);
+    expect(loadSettings(store)).toEqual({ method: 'rl', scale: 0, strength: 0.01, iterations: 70, sharpen: 25, live: false });
   });
 
   it('drops junk, unknown methods and out-of-range values', () => {
     expect(parseSettings('not json')).toEqual({});
     expect(parseSettings('null')).toEqual({});
     expect(parseSettings('[1,2]')).toEqual({});
-    expect(parseSettings(JSON.stringify({ method: 'magic', strength: -1, iterations: 'x', live: 'yes', image: 'data:...' }))).toEqual({});
+    expect(parseSettings(JSON.stringify({ method: 'magic', scale: 0.6, strength: -1, iterations: 'x', live: 'yes', image: 'data:...' }))).toEqual({});
     expect(parseSettings(JSON.stringify({ iterations: 9999, sharpen: -5, strength: 50 }))).toEqual({ iterations: 150, sharpen: 0, strength: 1 });
   });
 
@@ -42,6 +42,8 @@ describe('settings persistence', () => {
   it('knows when the settings are already the defaults', () => {
     expect(isDefaultSettings(DEFAULT_PARAMS)).toBe(true);
     expect(isDefaultSettings({ ...DEFAULT_PARAMS, size: 50 })).toBe(true);
+    expect(isDefaultSettings({ ...DEFAULT_PARAMS, method: 'rl' })).toBe(true);
+    expect(isDefaultSettings({ ...DEFAULT_PARAMS, scale: 0.5 })).toBe(false);
     expect(isDefaultSettings({ ...DEFAULT_PARAMS, sharpen: 5 })).toBe(false);
   });
 });

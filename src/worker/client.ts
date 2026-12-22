@@ -23,6 +23,10 @@ export interface EngineClientOptions {
   maxWorkers?: number;
   /** Work (pixels x passes) above which a deblur is split across workers. */
   splitThreshold?: number;
+  /** Creates the neural engine's worker; it is started on the first neural request. */
+  spawnNeural?: () => WorkerLike;
+  /** Site root sent to the neural worker, which loads its model from there. */
+  base?: string;
 }
 
 type Distribute<T> = T extends unknown ? Omit<T, 'id'> : never;
@@ -32,6 +36,8 @@ interface Pending {
   resolve: (r: Response) => void;
   reject: (e: unknown) => void;
   onProgress?: (fraction: number) => void;
+  onPhase?: DeblurOptions['onPhase'];
+  onInfo?: DeblurOptions['onInfo'];
   worker: WorkerLike;
 }
 
@@ -52,7 +58,9 @@ function defaultWorkers(): number {
 export function createEngineWith(spawn: () => WorkerLike, opts: EngineClientOptions = {}): Engine {
   const maxWorkers = Math.max(1, opts.maxWorkers ?? defaultWorkers());
   const splitThreshold = opts.splitThreshold ?? 1_500_000;
-  const workers: (WorkerLike | null)[] = Array.from({ length: maxWorkers }, () => null);
+  /** The slot after the classical workers belongs to the neural engine. */
+  const NEURAL = maxWorkers;
+  const workers: (WorkerLike | null)[] = Array.from({ length: maxWorkers + 1 }, () => null);
   const pending = new Map<number, Pending>();
   let nextId = 1;
   let disposed = false;
@@ -72,7 +80,8 @@ export function createEngineWith(spawn: () => WorkerLike, opts: EngineClientOpti
   function worker(i: number): WorkerLike {
     let w = workers[i];
     if (w) return w;
-    const created = spawn();
+    if (i === NEURAL && !opts.spawnNeural) throw new Error('The neural engine needs Web Workers, which this browser does not offer');
+    const created = i === NEURAL ? opts.spawnNeural!() : spawn();
     created.onmessage = (event: MessageEvent) => {
       const msg = event.data as Response;
       const p = pending.get(msg.id);
@@ -81,6 +90,8 @@ export function createEngineWith(spawn: () => WorkerLike, opts: EngineClientOpti
         p.onProgress?.(msg.fraction);
         return;
       }
+      if (msg.type === 'phase') return p.onPhase?.(msg.phase);
+      if (msg.type === 'info') return p.onInfo?.(msg.info);
       pending.delete(msg.id);
       p.resolve(msg);
     };
@@ -92,14 +103,9 @@ export function createEngineWith(spawn: () => WorkerLike, opts: EngineClientOpti
     return w;
   }
 
-  function request(
-    i: number,
-    body: Body,
-    signal?: AbortSignal,
-    onProgress?: (fraction: number) => void,
-  ): Promise<Response> {
-    if (disposed) return Promise.reject(new Error('engine disposed'));
-    if (signal?.aborted) return Promise.reject(abortError());
+  async function request(i: number, body: Body, { signal, onProgress, onPhase, onInfo }: DeblurOptions = {}): Promise<Response> {
+    if (disposed) throw new Error('engine disposed');
+    if (signal?.aborted) throw abortError();
     const w = worker(i);
     const id = nextId++;
     return new Promise<Response>((resolve, reject) => {
@@ -113,7 +119,7 @@ export function createEngineWith(spawn: () => WorkerLike, opts: EngineClientOpti
         signal?.removeEventListener('abort', onAbort);
         f(v);
       };
-      pending.set(id, { resolve: done(resolve), reject: done(reject), onProgress, worker: w });
+      pending.set(id, { resolve: done(resolve), reject: done(reject), onProgress, onPhase, onInfo, worker: w });
       const msg = { ...body, id } as Request;
       const transfer = 'image' in body ? [body.image.data.buffer as ArrayBuffer] : [];
       w.postMessage(msg, transfer);
@@ -148,6 +154,11 @@ export function createEngineWith(spawn: () => WorkerLike, opts: EngineClientOpti
   return {
     async deblur(image, params, options = {}) {
       const { signal, onProgress, region, maxSide } = options;
+      if (params.method === 'neural') {
+        return unwrapImage(
+          await request(NEURAL, { op: 'deblur', image: copyImage(image), params: { ...params }, options: { region, maxSide }, base: opts.base }, options),
+        );
+      }
       const lanes = work(image, params, options) >= splitThreshold ? Math.min(3, maxWorkers) : 1;
       const groups: number[][] = lanes === 1 ? [[0, 1, 2]] : lanes === 2 ? [[0, 1], [2]] : [[0], [1], [2]];
       const fractions = groups.map(() => 0);
@@ -166,8 +177,7 @@ export function createEngineWith(spawn: () => WorkerLike, opts: EngineClientOpti
             request(
               lane,
               { op: 'deblur', image: copyImage(image), params: { ...params }, options: { region, maxSide }, channels: lanes === 1 ? undefined : channels },
-              ac.signal,
-              report(lane),
+              { signal: ac.signal, onProgress: report(lane) },
             )
               .then(unwrapImage)
               .catch((e) => {
@@ -195,7 +205,7 @@ export function createEngineWith(spawn: () => WorkerLike, opts: EngineClientOpti
     },
 
     async estimate(image: RgbaImage, options: EstimateOptions = {}): Promise<Estimate> {
-      const r = await request(0, { op: 'estimate', image: copyImage(image), options: { region: options.region } }, options.signal);
+      const r = await request(0, { op: 'estimate', image: copyImage(image), options: { region: options.region } }, { signal: options.signal });
       if (r.type === 'estimate') return r.estimate;
       throw toError(r);
     },
@@ -212,6 +222,10 @@ export function createEngine(opts?: EngineClientOptions): Engine {
   if (typeof Worker === 'undefined') return createLocalEngine();
   return createEngineWith(
     () => new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module' }) as unknown as WorkerLike,
-    opts,
+    {
+      spawnNeural: () => new Worker(new URL('../neural/neural.worker.ts', import.meta.url), { type: 'module' }) as unknown as WorkerLike,
+      base: new URL('./', document.baseURI).href,
+      ...opts,
+    },
   );
 }

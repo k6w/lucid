@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'vitest/config';
+import { copyFileSync, createReadStream, mkdirSync, readFileSync } from 'node:fs';
+import { defaultClientConditions, type Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 /**
  * Files in public/ that belong to the offline shell. Sample photographs are cached on first use
@@ -8,8 +9,45 @@ import { defineConfig, type Plugin } from 'vitest/config';
 const PUBLIC_SHELL = [
   'fonts/geist.woff2', 'fonts/geist-mono.woff2', 'manifest.webmanifest',
   'icons/favicon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg',
-  'samples/police_thumb.jpg', 'samples/sign_thumb.jpg', 'samples/cafe_thumb.jpg',
+  'samples/street_thumb.jpg', 'samples/menu_thumb.jpg', 'samples/police_thumb.jpg',
 ];
+
+const ORT = 'node_modules/onnxruntime-web';
+const ORT_VERSION = (JSON.parse(readFileSync(`${ORT}/package.json`, 'utf8')) as { version: string }).version;
+/** The runtime build that has both the WebGPU and the CPU backend. */
+const ORT_FILES = ['ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm'];
+
+/**
+ * Serves ONNX Runtime's WebAssembly from ort/<version>/. It is copied, not bundled: the runtime
+ * starts its threads from its own script, so that script has to keep its own URL.
+ */
+function onnxRuntime(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'lucid-ort',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = ORT_FILES.find((f) => req.url?.split('?')[0]?.endsWith(`/ort/${ORT_VERSION}/${f}`));
+        if (!file) return next();
+        res.setHeader('content-type', file.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
+        for (const [name, value] of Object.entries(ISOLATION)) res.setHeader(name, value);
+        createReadStream(`${ORT}/dist/${file}`).pipe(res);
+      });
+    },
+    writeBundle() {
+      const dir = `${outDir}/ort/${ORT_VERSION}`;
+      mkdirSync(dir, { recursive: true });
+      for (const f of ORT_FILES) copyFileSync(`${ORT}/dist/${f}`, `${dir}/${f}`);
+      copyFileSync('public/models/ONNXRUNTIME-LICENSE.txt', `${dir}/LICENSE.txt`);
+    },
+  };
+}
+
+/** What a page needs for WebAssembly threads. On GitHub Pages the service worker adds these. */
+const ISOLATION = { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp' };
 
 /** 64-bit FNV-1a over everything that ships, as 16 hex digits. Enough to tell builds apart. */
 function contentHash() {
@@ -52,10 +90,13 @@ function serviceWorker(): Plugin {
         files.push(rel);
         hash.update(rel).update(readFileSync(`${publicDir}/${rel}`));
       }
+      // Graphs and manifest are cached with the shell, so a new model needs a new cache name.
+      hash.update(readFileSync(`${publicDir}/models/nafnet64/model.json`));
       const template = readFileSync(`${root}/src/pwa/sw.js`, 'utf8');
       hash.update(template);
       const source = template
         .replace("'__LUCID_VERSION__'", JSON.stringify(hash.hex()))
+        .replace('__LUCID_ORT__', `ort/${ORT_VERSION}/`)
         .replace('__LUCID_PRECACHE__', JSON.stringify(files));
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
     },
@@ -65,7 +106,10 @@ function serviceWorker(): Plugin {
 // Relative base so the build works from any GitHub Pages sub-path.
 export default defineConfig({
   base: './',
-  plugins: [serviceWorker()],
+  plugins: [onnxRuntime(), serviceWorker()],
+  // Picks the ONNX Runtime entry that loads its WebAssembly from ort/ instead of bundling it.
+  resolve: { conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions] },
+  server: { headers: ISOLATION },
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },

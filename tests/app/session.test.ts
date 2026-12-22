@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createSession, type SessionDeps } from '../../src/app/session';
 import type { DeblurOptions, Engine, RgbaImage } from '../../src/engine/types';
-import { PREVIEW_MAX_SIDE } from '../../src/app/state';
+import { NEURAL_PREVIEW_MAX_SIDE, PREVIEW_MAX_SIDE } from '../../src/app/state';
 
 const pixels = (w = 4, h = 4): RgbaImage => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
 
@@ -31,6 +31,7 @@ describe('session', () => {
     const { session, engine } = setup();
     const loaded = vi.fn();
     session.events.on('image:loaded', loaded);
+    session.setParams({ method: 'wiener' });
     await session.openImage(file(), 'a.jpg');
     expect(loaded).toHaveBeenCalledOnce();
     expect(engine.estimate).toHaveBeenCalledOnce();
@@ -132,6 +133,7 @@ describe('session: stale detection', () => {
       estimate: () =>
         new Promise((resolve) => gates.push(() => resolve({ kind: 'motion', size: 10, angle: 0, confidence: 0.5 }))),
     });
+    session.setParams({ method: 'wiener' });
     const first = session.openImage(file(), 'a.jpg');
     await vi.waitFor(() => expect(gates).toHaveLength(1));
     const second = session.openImage(file(), 'b.jpg');
@@ -144,5 +146,56 @@ describe('session: stale detection', () => {
     await second;
     expect(session.store.get().detecting).toBe(false);
     expect(session.store.get().source).toBe('Detected');
+  });
+});
+
+describe('session: neural engine', () => {
+  const info = { scale: 0.5, backend: 'webgpu' as const, model: 'm' };
+  const neural = () =>
+    setup({
+      deblur: vi.fn(async (img: RgbaImage, _p, o?: DeblurOptions) => {
+        o?.onPhase?.({ phase: 'download', fraction: 0.42 });
+        o?.onInfo?.(info);
+        return { ...img, data: new Uint8ClampedArray(img.data) };
+      }),
+    });
+
+  it('restores an opened image straight away, without measuring a kernel', async () => {
+    const { session, engine, deps } = neural();
+    await session.openImage(file(), 'a.jpg');
+    expect(engine.estimate).not.toHaveBeenCalled();
+    expect(vi.mocked(engine.deblur).mock.calls[0]?.[1].method).toBe('neural');
+    expect((vi.mocked(engine.deblur).mock.calls[0]?.[2] as DeblurOptions).maxSide).toBe(NEURAL_PREVIEW_MAX_SIDE);
+    expect(session.store.get().shown?.neural).toEqual(info);
+    expect(deps.status).toHaveBeenCalledWith('Downloading the model, once 42%', true);
+    expect(deps.status).toHaveBeenLastCalledWith(expect.stringMatching(/^Preview · Long blur · /));
+  });
+
+  it('records how a full render was made', async () => {
+    const { session } = neural();
+    await session.openImage(file(), 'a.jpg');
+    await session.render(false);
+    expect(session.store.get().history[0]?.neural).toEqual(info);
+  });
+
+  it('measures the kernel on the first switch to a classical engine only', async () => {
+    const { session, engine } = neural();
+    await session.openImage(file(), 'a.jpg');
+    session.setParams({ method: 'rl' });
+    await vi.waitFor(() => expect(session.store.get().source).toBe('Detected'));
+    expect(session.store.get().params).toMatchObject({ method: 'rl', size: 12, angle: 30 });
+    session.setParams({ method: 'neural' });
+    session.setParams({ method: 'wiener' });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(engine.estimate).toHaveBeenCalledOnce();
+  });
+
+  it('keeps a kernel that came with a preset', async () => {
+    const { session, engine } = neural();
+    await session.openImage(file(), 'police.jpg', { method: 'neural', size: 26, angle: 4 });
+    session.setParams({ method: 'rl' });
+    await new Promise((r) => setTimeout(r, 5));
+    expect(engine.estimate).not.toHaveBeenCalled();
+    expect(session.store.get().params).toMatchObject({ size: 26, angle: 4 });
   });
 });

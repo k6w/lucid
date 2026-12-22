@@ -1,5 +1,5 @@
 import { DEFAULT_PARAMS, type DeblurParams, type Method } from '../engine/types';
-import { LIMITS, clamp } from './state';
+import { LIMITS, clamp, isScale } from './state';
 
 /**
  * The engine settings remembered between visits. Only these numbers and flags are stored;
@@ -9,16 +9,18 @@ export interface SavedSettings {
   method: Method;
   strength: number;
   iterations: number;
+  scale: number;
   sharpen: number;
   live: boolean;
 }
 
-export const SETTINGS_KEY = 'lucid.settings.v1';
+// v2: the neural engine became the default; a v1 record would pin returning visitors to Wiener.
+export const SETTINGS_KEY = 'lucid.settings.v2';
 
 /** The part of Storage this module needs, so tests can pass a plain object. */
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
 
-const METHODS: readonly Method[] = ['wiener', 'rl', 'tikhonov'];
+const METHODS: readonly Method[] = ['neural', 'wiener', 'rl', 'tikhonov'];
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 /** Validates whatever was stored; unknown or out-of-range fields are dropped, not trusted. */
@@ -36,13 +38,14 @@ export function parseSettings(raw: string | null): Partial<SavedSettings> {
   if (typeof d.method === 'string' && (METHODS as readonly string[]).includes(d.method)) out.method = d.method as Method;
   if (num(d.strength) && d.strength > 0) out.strength = clamp(d.strength, 10 ** LIMITS.strengthLog[0], 10 ** LIMITS.strengthLog[1]);
   if (num(d.iterations)) out.iterations = Math.round(clamp(d.iterations, LIMITS.iterations[0], LIMITS.iterations[1]));
+  if (num(d.scale) && isScale(d.scale)) out.scale = d.scale;
   if (num(d.sharpen)) out.sharpen = clamp(d.sharpen, LIMITS.sharpen[0], LIMITS.sharpen[1]);
   if (typeof d.live === 'boolean') out.live = d.live;
   return out;
 }
 
 export function pickSettings(params: DeblurParams, live: boolean): SavedSettings {
-  return { method: params.method, strength: params.strength, iterations: params.iterations, sharpen: params.sharpen, live };
+  return { method: params.method, strength: params.strength, iterations: params.iterations, scale: params.scale, sharpen: params.sharpen, live };
 }
 
 export function loadSettings(store: KeyValueStore | null): Partial<SavedSettings> {
@@ -62,11 +65,11 @@ export function saveSettings(store: KeyValueStore | null, settings: SavedSetting
   }
 }
 
-/** True when the settings equal the defaults (the Reset control has nothing to do). */
+/** True when the settings, whichever engine is chosen, equal the defaults (the Reset control has nothing to do). */
 export const isDefaultSettings = (p: DeblurParams): boolean =>
-  p.method === DEFAULT_PARAMS.method &&
   p.strength === DEFAULT_PARAMS.strength &&
   p.iterations === DEFAULT_PARAMS.iterations &&
+  p.scale === DEFAULT_PARAMS.scale &&
   p.sharpen === DEFAULT_PARAMS.sharpen;
 
 /** localStorage when it exists and is usable. */
