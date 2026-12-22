@@ -198,4 +198,86 @@ describe('session: neural engine', () => {
     expect(engine.estimate).not.toHaveBeenCalled();
     expect(session.store.get().params).toMatchObject({ size: 26, angle: 4 });
   });
+
+  const settle = () => new Promise((r) => setTimeout(r, 10));
+  const lastParams = (engine: Engine) => vi.mocked(engine.deblur).mock.calls.at(-1)![1];
+
+  it('measures the kernel when the switch to a classical engine happens during a full render', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const { session, engine } = setup({
+      deblur: vi.fn(async (img: RgbaImage, _p, o?: DeblurOptions) => {
+        if (!o?.maxSide) await gate;
+        return img;
+      }),
+    });
+    await session.openImage(file(), 'a.jpg');
+    const full = session.render(false);
+    session.setParams({ method: 'wiener' });
+    release();
+    await full;
+    await settle();
+    expect(engine.estimate).toHaveBeenCalledOnce();
+    expect(lastParams(engine)).toMatchObject({ method: 'wiener', size: 12, angle: 30 });
+  });
+
+  it('measures the kernel before a full classical render with live preview off', async () => {
+    const { session, engine } = neural();
+    session.setLive(false);
+    await session.openImage(file(), 'a.jpg');
+    session.setParams({ method: 'wiener' });
+    await session.render(false);
+    expect(session.store.get().history[0]?.params).toMatchObject({ method: 'wiener', size: 12, angle: 30 });
+    expect(engine.estimate).toHaveBeenCalledOnce();
+  });
+
+  it('keeps leaving a sharp image alone after a detour through the neural engine', async () => {
+    const { session, engine } = setup({ estimate: vi.fn(async () => ({ kind: 'motion' as const, size: 12, angle: 30, confidence: 0 })) });
+    session.setParams({ method: 'wiener' });
+    await session.openImage(file(), 'a.jpg');
+    session.setParams({ method: 'neural' });
+    await vi.waitFor(() => expect(session.store.get().shown).not.toBeNull());
+    session.setParams({ method: 'wiener' });
+    await settle();
+    expect(engine.deblur).toHaveBeenCalledOnce(); // the neural one
+    expect(session.store.get()).toMatchObject({ noBlur: true, source: 'No blur', shown: null });
+  });
+
+  it('clears the status when a measurement is no longer wanted', async () => {
+    let finish!: () => void;
+    const { session, deps } = setup({
+      estimate: () => new Promise((r) => (finish = () => r({ kind: 'motion', size: 12, angle: 30, confidence: 0.8 }))),
+    });
+    session.setParams({ method: 'wiener' });
+    const opening = session.openImage(file(), 'a.jpg');
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    session.setLive(false);
+    session.setParams({ method: 'neural' });
+    finish();
+    await opening;
+    expect(deps.status).toHaveBeenLastCalledWith('');
+    expect(session.store.get().detecting).toBe(false);
+  });
+
+  it('does not count the model download as render time', async () => {
+    let clock = 0;
+    const { engine, deps } = setup({
+      deblur: async (img, _p, o) => {
+        clock = 60_000;
+        o?.onPhase?.({ phase: 'measure', fraction: 0 });
+        clock = 64_000;
+        o?.onPhase?.({ phase: 'restore', fraction: 0 });
+        started.push(session.store.get().job?.startedAt);
+        clock = 70_000;
+        return img;
+      },
+    });
+    const started: (number | undefined)[] = [];
+    const session = createSession({ ...deps, engine, now: () => clock });
+    await session.openImage(file(), 'a.jpg');
+    clock = 0;
+    await session.render(false);
+    expect(session.store.get().history[0]?.elapsedMs).toBe(10_000);
+    expect(started.at(-1)).toBe(64_000); // time left goes by tiles, which begin here
+  });
 });

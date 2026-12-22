@@ -60,12 +60,15 @@ export async function runTiled(image: RgbaImage, tile: number, run: RunTile, onT
   const { width: w, height: h } = image;
   const xs = tileStarts(w, tile), ys = tileStarts(h, tile);
   const wx = tileWeights(w, tile, xs), wy = tileWeights(h, tile, ys);
-  const acc = new Float32Array(w * h * 3);
+  // Sums for the current row of tiles only, so a 48-megapixel photo does not need 576 MB of them.
+  const band = new Float32Array(w * tile * 3);
+  const out = new Uint8ClampedArray(w * h * 4);
   const input = new Float32Array(3 * tile * tile);
   const n = tile * tile;
   for (let j = 0; j < ys.length; j++) {
+    const y0 = ys[j]!;
     for (let i = 0; i < xs.length; i++) {
-      const x0 = xs[i]!, y0 = ys[j]!;
+      const x0 = xs[i]!;
       readTile(image, x0, y0, tile, input);
       const res = await run(input, tile);
       const cols = Math.min(tile, w - x0), rows = Math.min(tile, h - y0);
@@ -74,22 +77,25 @@ export async function runTiled(image: RgbaImage, tile: number, run: RunTile, onT
         for (let x = 0; x < cols; x++) {
           const k = vy * wx[i]![x]!;
           const s = y * tile + x;
-          const d = ((y0 + y) * w + x0 + x) * 3;
-          acc[d]! += k * res[s]!;
-          acc[d + 1]! += k * res[n + s]!;
-          acc[d + 2]! += k * res[2 * n + s]!;
+          const d = (y * w + x0 + x) * 3;
+          band[d]! += k * res[s]!;
+          band[d + 1]! += k * res[n + s]!;
+          band[d + 2]! += k * res[2 * n + s]!;
         }
       }
       await onTile?.();
     }
-  }
-  const out = new Uint8ClampedArray(w * h * 4);
-  for (let p = 0; p < w * h; p++) {
-    // Uint8ClampedArray rounds and clamps.
-    out[p * 4] = acc[p * 3]! * 255;
-    out[p * 4 + 1] = acc[p * 3 + 1]! * 255;
-    out[p * 4 + 2] = acc[p * 3 + 2]! * 255;
-    out[p * 4 + 3] = image.data[p * 4 + 3]!;
+    // Rows above the next row of tiles are complete; the rest moves up to be added to.
+    const done = (ys[j + 1] ?? h) - y0;
+    for (let p = 0, d = y0 * w * 4; p < done * w; p++, d += 4) {
+      // Uint8ClampedArray rounds and clamps.
+      out[d] = band[p * 3]! * 255;
+      out[d + 1] = band[p * 3 + 1]! * 255;
+      out[d + 2] = band[p * 3 + 2]! * 255;
+      out[d + 3] = image.data[d + 3]!;
+    }
+    band.copyWithin(0, done * w * 3);
+    band.fill(0, band.length - done * w * 3);
   }
   return { width: w, height: h, data: out };
 }

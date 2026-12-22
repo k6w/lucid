@@ -10,6 +10,8 @@ const PUBLIC_SHELL = [
   'fonts/geist.woff2', 'fonts/geist-mono.woff2', 'manifest.webmanifest',
   'icons/favicon.svg', 'icons/favicon-32.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg',
   'samples/street_thumb.jpg', 'samples/menu_thumb.jpg', 'samples/police_thumb.jpg',
+  // The model's small files. Kept with each build, so a new deploy still works offline with the cached weights.
+  'models/nafnet64/model.json', 'models/nafnet64/nafnet64.fp16.onnx', 'models/nafnet64/nafnet64.fp32.onnx',
 ];
 
 const ORT = 'node_modules/onnxruntime-web';
@@ -90,8 +92,6 @@ function serviceWorker(): Plugin {
         files.push(rel);
         hash.update(rel).update(readFileSync(`${publicDir}/${rel}`));
       }
-      // Graphs and manifest are cached with the shell, so a new model needs a new cache name.
-      hash.update(readFileSync(`${publicDir}/models/nafnet64/model.json`));
       const template = readFileSync(`${root}/src/pwa/sw.js`, 'utf8');
       hash.update(template);
       const source = template

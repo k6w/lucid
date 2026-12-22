@@ -4,6 +4,7 @@
  */
 import * as ort from 'onnxruntime-web/webgpu';
 import type { Backend, EnginePhase } from '../engine/types';
+import { findGpu } from './gpu';
 import { expandWeights, fetchWeights, type Manifest, type Precision } from './model';
 import type { TileRunner } from './restore';
 
@@ -16,10 +17,8 @@ interface Attempt {
 const CPU: Attempt = { backend: 'wasm', precision: 'fp32', tile: 256 };
 
 async function attempts(): Promise<Attempt[]> {
-  const gpu = (navigator as Navigator & { gpu?: { requestAdapter(o?: object): Promise<{ features: Set<string>; info?: { isFallbackAdapter?: boolean } } | null> } }).gpu;
-  const adapter = await gpu?.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
-  // A software adapter is slower than running on the CPU directly.
-  if (!adapter || adapter.info?.isFallbackAdapter) return [CPU];
+  const adapter = await findGpu();
+  if (!adapter) return [CPU];
   const list: Attempt[] = [];
   if (adapter.features.has('shader-f16') && typeof Float16Array !== 'undefined') list.push({ backend: 'webgpu', precision: 'fp16', tile: 384 });
   list.push({ backend: 'webgpu', precision: 'fp32', tile: 384 }, CPU);

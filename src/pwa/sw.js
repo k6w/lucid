@@ -1,7 +1,7 @@
 /* Lucid service worker. Hand-written; the build replaces the two placeholders below
  * (see the `lucid-sw` plugin in vite.config.ts). Plain JS on purpose: it is copied, not bundled.
  *
- * - Precaches the app shell (HTML, scripts, styles, fonts, icons, manifest) under a cache named
+ * - Precaches the app shell (HTML, scripts, styles, fonts, icons, manifest, model graphs) under a cache named
  *   for this build, so a new deploy installs a fresh cache and the old one is deleted.
  * - Pages: network first, falling back to the cached shell when offline.
  * - Shell files: cache first. Bundled samples: cached the first time they are fetched.
@@ -20,7 +20,7 @@ const SHELL = new URL('./', SCOPE).href;
 const PRECACHE_URLS = new Set(PRECACHE.map((p) => new URL(p, SCOPE).href));
 const ORT_CACHE = 'ort-lucid';
 const ORT_DIR = new URL('__LUCID_ORT__', SCOPE).href;
-const RUNTIME_DIRS = ['samples/', 'models/'].map((d) => new URL(d, SCOPE).href);
+const SAMPLES = new URL('samples/', SCOPE).href;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -86,7 +86,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') answer = page(req);
   else if (PRECACHE_URLS.has(href)) answer = caches.match(href, { cacheName: CACHE }).then((hit) => hit || fetch(req));
   else if (href.startsWith(ORT_DIR)) answer = cacheFirst(ORT_CACHE, req, href);
-  else if (!href.endsWith('.bin') && RUNTIME_DIRS.some((d) => href.startsWith(d))) answer = cacheFirst(CACHE, req, href);
+  else if (href.startsWith(SAMPLES)) answer = cacheFirst(CACHE, req, href);
   else answer = fetch(req);
   event.respondWith(answer.then(isolate));
 });

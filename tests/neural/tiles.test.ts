@@ -26,7 +26,7 @@ describe('tiles', () => {
   });
 
   it('returns the input unchanged through an identity network, alpha included', async () => {
-    for (const [w, h] of [[50, 30], [300, 130], [257, 256]] as const) {
+    for (const [w, h] of [[50, 30], [300, 130], [257, 256], [130, 700]] as const) {
       const img = noise(w, h);
       expect(await runTiled(img, 128, identity)).toEqual(img);
     }

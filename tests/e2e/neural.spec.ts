@@ -65,9 +65,8 @@ test.describe('hosted like GitHub Pages', () => {
 
   test('works under a sub-path, gets CPU threads from the service worker, and then works offline', async ({ page, context }) => {
     await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/lucid/#/studio`);
-    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 60_000 });
-    await page.reload();
-    expect(await page.evaluate(() => crossOriginIsolated), 'isolated, so WebAssembly may use threads').toBe(true);
+    // The page reloads itself once, because there is no GPU here. Isolated means WebAssembly may use threads.
+    await page.waitForFunction(() => crossOriginIsolated, null, { timeout: 60_000 });
     await uploadFile(page, photo('menu_crop.png'));
     await expect(hudStatus(page)).toHaveText(DONE, { timeout: 120_000 });
 
