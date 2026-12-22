@@ -1,0 +1,5 @@
+cafe_blur.jpg  https://commons.wikimedia.org/wiki/File:Pellini_Coffee_storefront_with_parked_scooter_in_Ningbo,_China.jpg
+               CC0, blurred by computer (16 px straight motion at 40 degrees).
+menu_crop.png  A 256 px crop of public/samples/menu_blur.jpg (see public/samples/CREDITS.txt).
+menu_crop_pytorch.png
+               menu_crop.png restored by the published PyTorch weights at full size, outside Lucid.

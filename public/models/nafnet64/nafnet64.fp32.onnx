@@ -1,0 +1,5511 @@
+	:½™
+W
+input
+intro.weight
+
+intro.biast0_0"Conv*
+kernel_shape@@ *
+pads@@@@ 
+0
+t0_0
+axis1t1_0"
+ReduceMean*
+keepdims 
+
+t0_0
+t1_0t2_0"Sub
+
+t2_0
+t2_0t3_0"Mul
+0
+t3_0
+axis1t4_0"
+ReduceMean*
+keepdims 
+
+t4_0
+epst5_0"Add
+
+t5_0t6_0"Sqrt
+
+t2_0
+t6_0t7_0"Div
+]
+t7_0
+encoders.0.0.conv1.weight
+encoders.0.0.conv1.biast8_0"Conv*
+kernel_shape@@ 
+
+t8_0
+encoders.0.0.conv2.weight
+encoders.0.0.conv2.biast9_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+<
+t9_0t10_0t10_1"Split*
+axis *
+num_outputs 
+
+t10_0
+t10_1t11_0"Mul
+2
+t11_0
+axis3t12_0"
+ReduceMean*
+keepdims 
+2
+t12_0
+axis2t13_0"
+ReduceMean*
+keepdims 
+[
+t13_0
+encoders.0.0.sca.weight
+encoders.0.0.sca.biast14_0"Conv*
+kernel_shape@@ 
+
+t11_0
+t14_0t15_0"Mul
+_
+t15_0
+encoders.0.0.conv3.weight
+encoders.0.0.conv3.biast16_0"Conv*
+kernel_shape@@ 
+
+t0_0
+t16_0t17_0"Add
+2
+t17_0
+axis1t18_0"
+ReduceMean*
+keepdims 
+
+t17_0
+t18_0t19_0"Sub
+
+t19_0
+t19_0t20_0"Mul
+2
+t20_0
+axis1t21_0"
+ReduceMean*
+keepdims 
+
+t21_0
+epst22_0"Add
+
+t22_0t23_0"Sqrt
+
+t19_0
+t23_0t24_0"Div
+_
+t24_0
+encoders.0.0.conv4.weight
+encoders.0.0.conv4.biast25_0"Conv*
+kernel_shape@@ 
+=
+t25_0t26_0t26_1"Split*
+axis *
+num_outputs 
+
+t26_0
+t26_1t27_0"Mul
+_
+t27_0
+encoders.0.0.conv5.weight
+encoders.0.0.conv5.biast28_0"Conv*
+kernel_shape@@ 
+
+t17_0
+t28_0t29_0"Add
+[
+t29_0
+downs.0.weight
+downs.0.biast30_0"Conv*
+kernel_shape@@ *
+strides@@ 
+2
+t30_0
+axis1t31_0"
+ReduceMean*
+keepdims 
+
+t30_0
+t31_0t32_0"Sub
+
+t32_0
+t32_0t33_0"Mul
+2
+t33_0
+axis1t34_0"
+ReduceMean*
+keepdims 
+
+t34_0
+epst35_0"Add
+
+t35_0t36_0"Sqrt
+
+t32_0
+t36_0t37_0"Div
+_
+t37_0
+encoders.1.0.conv1.weight
+encoders.1.0.conv1.biast38_0"Conv*
+kernel_shape@@ 
+
+t38_0
+encoders.1.0.conv2.weight
+encoders.1.0.conv2.biast39_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+=
+t39_0t40_0t40_1"Split*
+axis *
+num_outputs 
+
+t40_0
+t40_1t41_0"Mul
+2
+t41_0
+axis3t42_0"
+ReduceMean*
+keepdims 
+2
+t42_0
+axis2t43_0"
+ReduceMean*
+keepdims 
+[
+t43_0
+encoders.1.0.sca.weight
+encoders.1.0.sca.biast44_0"Conv*
+kernel_shape@@ 
+
+t41_0
+t44_0t45_0"Mul
+_
+t45_0
+encoders.1.0.conv3.weight
+encoders.1.0.conv3.biast46_0"Conv*
+kernel_shape@@ 
+
+t30_0
+t46_0t47_0"Add
+2
+t47_0
+axis1t48_0"
+ReduceMean*
+keepdims 
+
+t47_0
+t48_0t49_0"Sub
+
+t49_0
+t49_0t50_0"Mul
+2
+t50_0
+axis1t51_0"
+ReduceMean*
+keepdims 
+
+t51_0
+epst52_0"Add
+
+t52_0t53_0"Sqrt
+
+t49_0
+t53_0t54_0"Div
+_
+t54_0
+encoders.1.0.conv4.weight
+encoders.1.0.conv4.biast55_0"Conv*
+kernel_shape@@ 
+=
+t55_0t56_0t56_1"Split*
+axis *
+num_outputs 
+
+t56_0
+t56_1t57_0"Mul
+_
+t57_0
+encoders.1.0.conv5.weight
+encoders.1.0.conv5.biast58_0"Conv*
+kernel_shape@@ 
+
+t47_0
+t58_0t59_0"Add
+[
+t59_0
+downs.1.weight
+downs.1.biast60_0"Conv*
+kernel_shape@@ *
+strides@@ 
+2
+t60_0
+axis1t61_0"
+ReduceMean*
+keepdims 
+
+t60_0
+t61_0t62_0"Sub
+
+t62_0
+t62_0t63_0"Mul
+2
+t63_0
+axis1t64_0"
+ReduceMean*
+keepdims 
+
+t64_0
+epst65_0"Add
+
+t65_0t66_0"Sqrt
+
+t62_0
+t66_0t67_0"Div
+_
+t67_0
+encoders.2.0.conv1.weight
+encoders.2.0.conv1.biast68_0"Conv*
+kernel_shape@@ 
+
+t68_0
+encoders.2.0.conv2.weight
+encoders.2.0.conv2.biast69_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+=
+t69_0t70_0t70_1"Split*
+axis *
+num_outputs 
+
+t70_0
+t70_1t71_0"Mul
+2
+t71_0
+axis3t72_0"
+ReduceMean*
+keepdims 
+2
+t72_0
+axis2t73_0"
+ReduceMean*
+keepdims 
+[
+t73_0
+encoders.2.0.sca.weight
+encoders.2.0.sca.biast74_0"Conv*
+kernel_shape@@ 
+
+t71_0
+t74_0t75_0"Mul
+_
+t75_0
+encoders.2.0.conv3.weight
+encoders.2.0.conv3.biast76_0"Conv*
+kernel_shape@@ 
+
+t60_0
+t76_0t77_0"Add
+2
+t77_0
+axis1t78_0"
+ReduceMean*
+keepdims 
+
+t77_0
+t78_0t79_0"Sub
+
+t79_0
+t79_0t80_0"Mul
+2
+t80_0
+axis1t81_0"
+ReduceMean*
+keepdims 
+
+t81_0
+epst82_0"Add
+
+t82_0t83_0"Sqrt
+
+t79_0
+t83_0t84_0"Div
+_
+t84_0
+encoders.2.0.conv4.weight
+encoders.2.0.conv4.biast85_0"Conv*
+kernel_shape@@ 
+=
+t85_0t86_0t86_1"Split*
+axis *
+num_outputs 
+
+t86_0
+t86_1t87_0"Mul
+_
+t87_0
+encoders.2.0.conv5.weight
+encoders.2.0.conv5.biast88_0"Conv*
+kernel_shape@@ 
+
+t77_0
+t88_0t89_0"Add
+[
+t89_0
+downs.2.weight
+downs.2.biast90_0"Conv*
+kernel_shape@@ *
+strides@@ 
+2
+t90_0
+axis1t91_0"
+ReduceMean*
+keepdims 
+
+t90_0
+t91_0t92_0"Sub
+
+t92_0
+t92_0t93_0"Mul
+2
+t93_0
+axis1t94_0"
+ReduceMean*
+keepdims 
+
+t94_0
+epst95_0"Add
+
+t95_0t96_0"Sqrt
+
+t92_0
+t96_0t97_0"Div
+_
+t97_0
+encoders.3.0.conv1.weight
+encoders.3.0.conv1.biast98_0"Conv*
+kernel_shape@@ 
+
+t98_0
+encoders.3.0.conv2.weight
+encoders.3.0.conv2.biast99_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+?
+t99_0t100_0t100_1"Split*
+axis *
+num_outputs 
+
+t100_0
+t100_1t101_0"Mul
+4
+t101_0
+axis3t102_0"
+ReduceMean*
+keepdims 
+4
+t102_0
+axis2t103_0"
+ReduceMean*
+keepdims 
+]
+t103_0
+encoders.3.0.sca.weight
+encoders.3.0.sca.biast104_0"Conv*
+kernel_shape@@ 
+
+t101_0
+t104_0t105_0"Mul
+a
+t105_0
+encoders.3.0.conv3.weight
+encoders.3.0.conv3.biast106_0"Conv*
+kernel_shape@@ 
+
+t90_0
+t106_0t107_0"Add
+4
+t107_0
+axis1t108_0"
+ReduceMean*
+keepdims 
+
+t107_0
+t108_0t109_0"Sub
+
+t109_0
+t109_0t110_0"Mul
+4
+t110_0
+axis1t111_0"
+ReduceMean*
+keepdims 
+
+t111_0
+epst112_0"Add
+
+t112_0t113_0"Sqrt
+
+t109_0
+t113_0t114_0"Div
+a
+t114_0
+encoders.3.0.conv4.weight
+encoders.3.0.conv4.biast115_0"Conv*
+kernel_shape@@ 
+@
+t115_0t116_0t116_1"Split*
+axis *
+num_outputs 
+
+t116_0
+t116_1t117_0"Mul
+a
+t117_0
+encoders.3.0.conv5.weight
+encoders.3.0.conv5.biast118_0"Conv*
+kernel_shape@@ 
+
+t107_0
+t118_0t119_0"Add
+4
+t119_0
+axis1t120_0"
+ReduceMean*
+keepdims 
+
+t119_0
+t120_0t121_0"Sub
+
+t121_0
+t121_0t122_0"Mul
+4
+t122_0
+axis1t123_0"
+ReduceMean*
+keepdims 
+
+t123_0
+epst124_0"Add
+
+t124_0t125_0"Sqrt
+
+t121_0
+t125_0t126_0"Div
+a
+t126_0
+encoders.3.1.conv1.weight
+encoders.3.1.conv1.biast127_0"Conv*
+kernel_shape@@ 
+ƒ
+t127_0
+encoders.3.1.conv2.weight
+encoders.3.1.conv2.biast128_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t128_0t129_0t129_1"Split*
+axis *
+num_outputs 
+
+t129_0
+t129_1t130_0"Mul
+4
+t130_0
+axis3t131_0"
+ReduceMean*
+keepdims 
+4
+t131_0
+axis2t132_0"
+ReduceMean*
+keepdims 
+]
+t132_0
+encoders.3.1.sca.weight
+encoders.3.1.sca.biast133_0"Conv*
+kernel_shape@@ 
+
+t130_0
+t133_0t134_0"Mul
+a
+t134_0
+encoders.3.1.conv3.weight
+encoders.3.1.conv3.biast135_0"Conv*
+kernel_shape@@ 
+
+t119_0
+t135_0t136_0"Add
+4
+t136_0
+axis1t137_0"
+ReduceMean*
+keepdims 
+
+t136_0
+t137_0t138_0"Sub
+
+t138_0
+t138_0t139_0"Mul
+4
+t139_0
+axis1t140_0"
+ReduceMean*
+keepdims 
+
+t140_0
+epst141_0"Add
+
+t141_0t142_0"Sqrt
+
+t138_0
+t142_0t143_0"Div
+a
+t143_0
+encoders.3.1.conv4.weight
+encoders.3.1.conv4.biast144_0"Conv*
+kernel_shape@@ 
+@
+t144_0t145_0t145_1"Split*
+axis *
+num_outputs 
+
+t145_0
+t145_1t146_0"Mul
+a
+t146_0
+encoders.3.1.conv5.weight
+encoders.3.1.conv5.biast147_0"Conv*
+kernel_shape@@ 
+
+t136_0
+t147_0t148_0"Add
+4
+t148_0
+axis1t149_0"
+ReduceMean*
+keepdims 
+
+t148_0
+t149_0t150_0"Sub
+
+t150_0
+t150_0t151_0"Mul
+4
+t151_0
+axis1t152_0"
+ReduceMean*
+keepdims 
+
+t152_0
+epst153_0"Add
+
+t153_0t154_0"Sqrt
+
+t150_0
+t154_0t155_0"Div
+a
+t155_0
+encoders.3.2.conv1.weight
+encoders.3.2.conv1.biast156_0"Conv*
+kernel_shape@@ 
+ƒ
+t156_0
+encoders.3.2.conv2.weight
+encoders.3.2.conv2.biast157_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t157_0t158_0t158_1"Split*
+axis *
+num_outputs 
+
+t158_0
+t158_1t159_0"Mul
+4
+t159_0
+axis3t160_0"
+ReduceMean*
+keepdims 
+4
+t160_0
+axis2t161_0"
+ReduceMean*
+keepdims 
+]
+t161_0
+encoders.3.2.sca.weight
+encoders.3.2.sca.biast162_0"Conv*
+kernel_shape@@ 
+
+t159_0
+t162_0t163_0"Mul
+a
+t163_0
+encoders.3.2.conv3.weight
+encoders.3.2.conv3.biast164_0"Conv*
+kernel_shape@@ 
+
+t148_0
+t164_0t165_0"Add
+4
+t165_0
+axis1t166_0"
+ReduceMean*
+keepdims 
+
+t165_0
+t166_0t167_0"Sub
+
+t167_0
+t167_0t168_0"Mul
+4
+t168_0
+axis1t169_0"
+ReduceMean*
+keepdims 
+
+t169_0
+epst170_0"Add
+
+t170_0t171_0"Sqrt
+
+t167_0
+t171_0t172_0"Div
+a
+t172_0
+encoders.3.2.conv4.weight
+encoders.3.2.conv4.biast173_0"Conv*
+kernel_shape@@ 
+@
+t173_0t174_0t174_1"Split*
+axis *
+num_outputs 
+
+t174_0
+t174_1t175_0"Mul
+a
+t175_0
+encoders.3.2.conv5.weight
+encoders.3.2.conv5.biast176_0"Conv*
+kernel_shape@@ 
+
+t165_0
+t176_0t177_0"Add
+4
+t177_0
+axis1t178_0"
+ReduceMean*
+keepdims 
+
+t177_0
+t178_0t179_0"Sub
+
+t179_0
+t179_0t180_0"Mul
+4
+t180_0
+axis1t181_0"
+ReduceMean*
+keepdims 
+
+t181_0
+epst182_0"Add
+
+t182_0t183_0"Sqrt
+
+t179_0
+t183_0t184_0"Div
+a
+t184_0
+encoders.3.3.conv1.weight
+encoders.3.3.conv1.biast185_0"Conv*
+kernel_shape@@ 
+ƒ
+t185_0
+encoders.3.3.conv2.weight
+encoders.3.3.conv2.biast186_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t186_0t187_0t187_1"Split*
+axis *
+num_outputs 
+
+t187_0
+t187_1t188_0"Mul
+4
+t188_0
+axis3t189_0"
+ReduceMean*
+keepdims 
+4
+t189_0
+axis2t190_0"
+ReduceMean*
+keepdims 
+]
+t190_0
+encoders.3.3.sca.weight
+encoders.3.3.sca.biast191_0"Conv*
+kernel_shape@@ 
+
+t188_0
+t191_0t192_0"Mul
+a
+t192_0
+encoders.3.3.conv3.weight
+encoders.3.3.conv3.biast193_0"Conv*
+kernel_shape@@ 
+
+t177_0
+t193_0t194_0"Add
+4
+t194_0
+axis1t195_0"
+ReduceMean*
+keepdims 
+
+t194_0
+t195_0t196_0"Sub
+
+t196_0
+t196_0t197_0"Mul
+4
+t197_0
+axis1t198_0"
+ReduceMean*
+keepdims 
+
+t198_0
+epst199_0"Add
+
+t199_0t200_0"Sqrt
+
+t196_0
+t200_0t201_0"Div
+a
+t201_0
+encoders.3.3.conv4.weight
+encoders.3.3.conv4.biast202_0"Conv*
+kernel_shape@@ 
+@
+t202_0t203_0t203_1"Split*
+axis *
+num_outputs 
+
+t203_0
+t203_1t204_0"Mul
+a
+t204_0
+encoders.3.3.conv5.weight
+encoders.3.3.conv5.biast205_0"Conv*
+kernel_shape@@ 
+
+t194_0
+t205_0t206_0"Add
+4
+t206_0
+axis1t207_0"
+ReduceMean*
+keepdims 
+
+t206_0
+t207_0t208_0"Sub
+
+t208_0
+t208_0t209_0"Mul
+4
+t209_0
+axis1t210_0"
+ReduceMean*
+keepdims 
+
+t210_0
+epst211_0"Add
+
+t211_0t212_0"Sqrt
+
+t208_0
+t212_0t213_0"Div
+a
+t213_0
+encoders.3.4.conv1.weight
+encoders.3.4.conv1.biast214_0"Conv*
+kernel_shape@@ 
+ƒ
+t214_0
+encoders.3.4.conv2.weight
+encoders.3.4.conv2.biast215_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t215_0t216_0t216_1"Split*
+axis *
+num_outputs 
+
+t216_0
+t216_1t217_0"Mul
+4
+t217_0
+axis3t218_0"
+ReduceMean*
+keepdims 
+4
+t218_0
+axis2t219_0"
+ReduceMean*
+keepdims 
+]
+t219_0
+encoders.3.4.sca.weight
+encoders.3.4.sca.biast220_0"Conv*
+kernel_shape@@ 
+
+t217_0
+t220_0t221_0"Mul
+a
+t221_0
+encoders.3.4.conv3.weight
+encoders.3.4.conv3.biast222_0"Conv*
+kernel_shape@@ 
+
+t206_0
+t222_0t223_0"Add
+4
+t223_0
+axis1t224_0"
+ReduceMean*
+keepdims 
+
+t223_0
+t224_0t225_0"Sub
+
+t225_0
+t225_0t226_0"Mul
+4
+t226_0
+axis1t227_0"
+ReduceMean*
+keepdims 
+
+t227_0
+epst228_0"Add
+
+t228_0t229_0"Sqrt
+
+t225_0
+t229_0t230_0"Div
+a
+t230_0
+encoders.3.4.conv4.weight
+encoders.3.4.conv4.biast231_0"Conv*
+kernel_shape@@ 
+@
+t231_0t232_0t232_1"Split*
+axis *
+num_outputs 
+
+t232_0
+t232_1t233_0"Mul
+a
+t233_0
+encoders.3.4.conv5.weight
+encoders.3.4.conv5.biast234_0"Conv*
+kernel_shape@@ 
+
+t223_0
+t234_0t235_0"Add
+4
+t235_0
+axis1t236_0"
+ReduceMean*
+keepdims 
+
+t235_0
+t236_0t237_0"Sub
+
+t237_0
+t237_0t238_0"Mul
+4
+t238_0
+axis1t239_0"
+ReduceMean*
+keepdims 
+
+t239_0
+epst240_0"Add
+
+t240_0t241_0"Sqrt
+
+t237_0
+t241_0t242_0"Div
+a
+t242_0
+encoders.3.5.conv1.weight
+encoders.3.5.conv1.biast243_0"Conv*
+kernel_shape@@ 
+ƒ
+t243_0
+encoders.3.5.conv2.weight
+encoders.3.5.conv2.biast244_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t244_0t245_0t245_1"Split*
+axis *
+num_outputs 
+
+t245_0
+t245_1t246_0"Mul
+4
+t246_0
+axis3t247_0"
+ReduceMean*
+keepdims 
+4
+t247_0
+axis2t248_0"
+ReduceMean*
+keepdims 
+]
+t248_0
+encoders.3.5.sca.weight
+encoders.3.5.sca.biast249_0"Conv*
+kernel_shape@@ 
+
+t246_0
+t249_0t250_0"Mul
+a
+t250_0
+encoders.3.5.conv3.weight
+encoders.3.5.conv3.biast251_0"Conv*
+kernel_shape@@ 
+
+t235_0
+t251_0t252_0"Add
+4
+t252_0
+axis1t253_0"
+ReduceMean*
+keepdims 
+
+t252_0
+t253_0t254_0"Sub
+
+t254_0
+t254_0t255_0"Mul
+4
+t255_0
+axis1t256_0"
+ReduceMean*
+keepdims 
+
+t256_0
+epst257_0"Add
+
+t257_0t258_0"Sqrt
+
+t254_0
+t258_0t259_0"Div
+a
+t259_0
+encoders.3.5.conv4.weight
+encoders.3.5.conv4.biast260_0"Conv*
+kernel_shape@@ 
+@
+t260_0t261_0t261_1"Split*
+axis *
+num_outputs 
+
+t261_0
+t261_1t262_0"Mul
+a
+t262_0
+encoders.3.5.conv5.weight
+encoders.3.5.conv5.biast263_0"Conv*
+kernel_shape@@ 
+
+t252_0
+t263_0t264_0"Add
+4
+t264_0
+axis1t265_0"
+ReduceMean*
+keepdims 
+
+t264_0
+t265_0t266_0"Sub
+
+t266_0
+t266_0t267_0"Mul
+4
+t267_0
+axis1t268_0"
+ReduceMean*
+keepdims 
+
+t268_0
+epst269_0"Add
+
+t269_0t270_0"Sqrt
+
+t266_0
+t270_0t271_0"Div
+a
+t271_0
+encoders.3.6.conv1.weight
+encoders.3.6.conv1.biast272_0"Conv*
+kernel_shape@@ 
+ƒ
+t272_0
+encoders.3.6.conv2.weight
+encoders.3.6.conv2.biast273_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t273_0t274_0t274_1"Split*
+axis *
+num_outputs 
+
+t274_0
+t274_1t275_0"Mul
+4
+t275_0
+axis3t276_0"
+ReduceMean*
+keepdims 
+4
+t276_0
+axis2t277_0"
+ReduceMean*
+keepdims 
+]
+t277_0
+encoders.3.6.sca.weight
+encoders.3.6.sca.biast278_0"Conv*
+kernel_shape@@ 
+
+t275_0
+t278_0t279_0"Mul
+a
+t279_0
+encoders.3.6.conv3.weight
+encoders.3.6.conv3.biast280_0"Conv*
+kernel_shape@@ 
+
+t264_0
+t280_0t281_0"Add
+4
+t281_0
+axis1t282_0"
+ReduceMean*
+keepdims 
+
+t281_0
+t282_0t283_0"Sub
+
+t283_0
+t283_0t284_0"Mul
+4
+t284_0
+axis1t285_0"
+ReduceMean*
+keepdims 
+
+t285_0
+epst286_0"Add
+
+t286_0t287_0"Sqrt
+
+t283_0
+t287_0t288_0"Div
+a
+t288_0
+encoders.3.6.conv4.weight
+encoders.3.6.conv4.biast289_0"Conv*
+kernel_shape@@ 
+@
+t289_0t290_0t290_1"Split*
+axis *
+num_outputs 
+
+t290_0
+t290_1t291_0"Mul
+a
+t291_0
+encoders.3.6.conv5.weight
+encoders.3.6.conv5.biast292_0"Conv*
+kernel_shape@@ 
+
+t281_0
+t292_0t293_0"Add
+4
+t293_0
+axis1t294_0"
+ReduceMean*
+keepdims 
+
+t293_0
+t294_0t295_0"Sub
+
+t295_0
+t295_0t296_0"Mul
+4
+t296_0
+axis1t297_0"
+ReduceMean*
+keepdims 
+
+t297_0
+epst298_0"Add
+
+t298_0t299_0"Sqrt
+
+t295_0
+t299_0t300_0"Div
+a
+t300_0
+encoders.3.7.conv1.weight
+encoders.3.7.conv1.biast301_0"Conv*
+kernel_shape@@ 
+ƒ
+t301_0
+encoders.3.7.conv2.weight
+encoders.3.7.conv2.biast302_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t302_0t303_0t303_1"Split*
+axis *
+num_outputs 
+
+t303_0
+t303_1t304_0"Mul
+4
+t304_0
+axis3t305_0"
+ReduceMean*
+keepdims 
+4
+t305_0
+axis2t306_0"
+ReduceMean*
+keepdims 
+]
+t306_0
+encoders.3.7.sca.weight
+encoders.3.7.sca.biast307_0"Conv*
+kernel_shape@@ 
+
+t304_0
+t307_0t308_0"Mul
+a
+t308_0
+encoders.3.7.conv3.weight
+encoders.3.7.conv3.biast309_0"Conv*
+kernel_shape@@ 
+
+t293_0
+t309_0t310_0"Add
+4
+t310_0
+axis1t311_0"
+ReduceMean*
+keepdims 
+
+t310_0
+t311_0t312_0"Sub
+
+t312_0
+t312_0t313_0"Mul
+4
+t313_0
+axis1t314_0"
+ReduceMean*
+keepdims 
+
+t314_0
+epst315_0"Add
+
+t315_0t316_0"Sqrt
+
+t312_0
+t316_0t317_0"Div
+a
+t317_0
+encoders.3.7.conv4.weight
+encoders.3.7.conv4.biast318_0"Conv*
+kernel_shape@@ 
+@
+t318_0t319_0t319_1"Split*
+axis *
+num_outputs 
+
+t319_0
+t319_1t320_0"Mul
+a
+t320_0
+encoders.3.7.conv5.weight
+encoders.3.7.conv5.biast321_0"Conv*
+kernel_shape@@ 
+
+t310_0
+t321_0t322_0"Add
+4
+t322_0
+axis1t323_0"
+ReduceMean*
+keepdims 
+
+t322_0
+t323_0t324_0"Sub
+
+t324_0
+t324_0t325_0"Mul
+4
+t325_0
+axis1t326_0"
+ReduceMean*
+keepdims 
+
+t326_0
+epst327_0"Add
+
+t327_0t328_0"Sqrt
+
+t324_0
+t328_0t329_0"Div
+a
+t329_0
+encoders.3.8.conv1.weight
+encoders.3.8.conv1.biast330_0"Conv*
+kernel_shape@@ 
+ƒ
+t330_0
+encoders.3.8.conv2.weight
+encoders.3.8.conv2.biast331_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t331_0t332_0t332_1"Split*
+axis *
+num_outputs 
+
+t332_0
+t332_1t333_0"Mul
+4
+t333_0
+axis3t334_0"
+ReduceMean*
+keepdims 
+4
+t334_0
+axis2t335_0"
+ReduceMean*
+keepdims 
+]
+t335_0
+encoders.3.8.sca.weight
+encoders.3.8.sca.biast336_0"Conv*
+kernel_shape@@ 
+
+t333_0
+t336_0t337_0"Mul
+a
+t337_0
+encoders.3.8.conv3.weight
+encoders.3.8.conv3.biast338_0"Conv*
+kernel_shape@@ 
+
+t322_0
+t338_0t339_0"Add
+4
+t339_0
+axis1t340_0"
+ReduceMean*
+keepdims 
+
+t339_0
+t340_0t341_0"Sub
+
+t341_0
+t341_0t342_0"Mul
+4
+t342_0
+axis1t343_0"
+ReduceMean*
+keepdims 
+
+t343_0
+epst344_0"Add
+
+t344_0t345_0"Sqrt
+
+t341_0
+t345_0t346_0"Div
+a
+t346_0
+encoders.3.8.conv4.weight
+encoders.3.8.conv4.biast347_0"Conv*
+kernel_shape@@ 
+@
+t347_0t348_0t348_1"Split*
+axis *
+num_outputs 
+
+t348_0
+t348_1t349_0"Mul
+a
+t349_0
+encoders.3.8.conv5.weight
+encoders.3.8.conv5.biast350_0"Conv*
+kernel_shape@@ 
+
+t339_0
+t350_0t351_0"Add
+4
+t351_0
+axis1t352_0"
+ReduceMean*
+keepdims 
+
+t351_0
+t352_0t353_0"Sub
+
+t353_0
+t353_0t354_0"Mul
+4
+t354_0
+axis1t355_0"
+ReduceMean*
+keepdims 
+
+t355_0
+epst356_0"Add
+
+t356_0t357_0"Sqrt
+
+t353_0
+t357_0t358_0"Div
+a
+t358_0
+encoders.3.9.conv1.weight
+encoders.3.9.conv1.biast359_0"Conv*
+kernel_shape@@ 
+ƒ
+t359_0
+encoders.3.9.conv2.weight
+encoders.3.9.conv2.biast360_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t360_0t361_0t361_1"Split*
+axis *
+num_outputs 
+
+t361_0
+t361_1t362_0"Mul
+4
+t362_0
+axis3t363_0"
+ReduceMean*
+keepdims 
+4
+t363_0
+axis2t364_0"
+ReduceMean*
+keepdims 
+]
+t364_0
+encoders.3.9.sca.weight
+encoders.3.9.sca.biast365_0"Conv*
+kernel_shape@@ 
+
+t362_0
+t365_0t366_0"Mul
+a
+t366_0
+encoders.3.9.conv3.weight
+encoders.3.9.conv3.biast367_0"Conv*
+kernel_shape@@ 
+
+t351_0
+t367_0t368_0"Add
+4
+t368_0
+axis1t369_0"
+ReduceMean*
+keepdims 
+
+t368_0
+t369_0t370_0"Sub
+
+t370_0
+t370_0t371_0"Mul
+4
+t371_0
+axis1t372_0"
+ReduceMean*
+keepdims 
+
+t372_0
+epst373_0"Add
+
+t373_0t374_0"Sqrt
+
+t370_0
+t374_0t375_0"Div
+a
+t375_0
+encoders.3.9.conv4.weight
+encoders.3.9.conv4.biast376_0"Conv*
+kernel_shape@@ 
+@
+t376_0t377_0t377_1"Split*
+axis *
+num_outputs 
+
+t377_0
+t377_1t378_0"Mul
+a
+t378_0
+encoders.3.9.conv5.weight
+encoders.3.9.conv5.biast379_0"Conv*
+kernel_shape@@ 
+
+t368_0
+t379_0t380_0"Add
+4
+t380_0
+axis1t381_0"
+ReduceMean*
+keepdims 
+
+t380_0
+t381_0t382_0"Sub
+
+t382_0
+t382_0t383_0"Mul
+4
+t383_0
+axis1t384_0"
+ReduceMean*
+keepdims 
+
+t384_0
+epst385_0"Add
+
+t385_0t386_0"Sqrt
+
+t382_0
+t386_0t387_0"Div
+c
+t387_0
+encoders.3.10.conv1.weight
+encoders.3.10.conv1.biast388_0"Conv*
+kernel_shape@@ 
+…
+t388_0
+encoders.3.10.conv2.weight
+encoders.3.10.conv2.biast389_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t389_0t390_0t390_1"Split*
+axis *
+num_outputs 
+
+t390_0
+t390_1t391_0"Mul
+4
+t391_0
+axis3t392_0"
+ReduceMean*
+keepdims 
+4
+t392_0
+axis2t393_0"
+ReduceMean*
+keepdims 
+_
+t393_0
+encoders.3.10.sca.weight
+encoders.3.10.sca.biast394_0"Conv*
+kernel_shape@@ 
+
+t391_0
+t394_0t395_0"Mul
+c
+t395_0
+encoders.3.10.conv3.weight
+encoders.3.10.conv3.biast396_0"Conv*
+kernel_shape@@ 
+
+t380_0
+t396_0t397_0"Add
+4
+t397_0
+axis1t398_0"
+ReduceMean*
+keepdims 
+
+t397_0
+t398_0t399_0"Sub
+
+t399_0
+t399_0t400_0"Mul
+4
+t400_0
+axis1t401_0"
+ReduceMean*
+keepdims 
+
+t401_0
+epst402_0"Add
+
+t402_0t403_0"Sqrt
+
+t399_0
+t403_0t404_0"Div
+c
+t404_0
+encoders.3.10.conv4.weight
+encoders.3.10.conv4.biast405_0"Conv*
+kernel_shape@@ 
+@
+t405_0t406_0t406_1"Split*
+axis *
+num_outputs 
+
+t406_0
+t406_1t407_0"Mul
+c
+t407_0
+encoders.3.10.conv5.weight
+encoders.3.10.conv5.biast408_0"Conv*
+kernel_shape@@ 
+
+t397_0
+t408_0t409_0"Add
+4
+t409_0
+axis1t410_0"
+ReduceMean*
+keepdims 
+
+t409_0
+t410_0t411_0"Sub
+
+t411_0
+t411_0t412_0"Mul
+4
+t412_0
+axis1t413_0"
+ReduceMean*
+keepdims 
+
+t413_0
+epst414_0"Add
+
+t414_0t415_0"Sqrt
+
+t411_0
+t415_0t416_0"Div
+c
+t416_0
+encoders.3.11.conv1.weight
+encoders.3.11.conv1.biast417_0"Conv*
+kernel_shape@@ 
+…
+t417_0
+encoders.3.11.conv2.weight
+encoders.3.11.conv2.biast418_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t418_0t419_0t419_1"Split*
+axis *
+num_outputs 
+
+t419_0
+t419_1t420_0"Mul
+4
+t420_0
+axis3t421_0"
+ReduceMean*
+keepdims 
+4
+t421_0
+axis2t422_0"
+ReduceMean*
+keepdims 
+_
+t422_0
+encoders.3.11.sca.weight
+encoders.3.11.sca.biast423_0"Conv*
+kernel_shape@@ 
+
+t420_0
+t423_0t424_0"Mul
+c
+t424_0
+encoders.3.11.conv3.weight
+encoders.3.11.conv3.biast425_0"Conv*
+kernel_shape@@ 
+
+t409_0
+t425_0t426_0"Add
+4
+t426_0
+axis1t427_0"
+ReduceMean*
+keepdims 
+
+t426_0
+t427_0t428_0"Sub
+
+t428_0
+t428_0t429_0"Mul
+4
+t429_0
+axis1t430_0"
+ReduceMean*
+keepdims 
+
+t430_0
+epst431_0"Add
+
+t431_0t432_0"Sqrt
+
+t428_0
+t432_0t433_0"Div
+c
+t433_0
+encoders.3.11.conv4.weight
+encoders.3.11.conv4.biast434_0"Conv*
+kernel_shape@@ 
+@
+t434_0t435_0t435_1"Split*
+axis *
+num_outputs 
+
+t435_0
+t435_1t436_0"Mul
+c
+t436_0
+encoders.3.11.conv5.weight
+encoders.3.11.conv5.biast437_0"Conv*
+kernel_shape@@ 
+
+t426_0
+t437_0t438_0"Add
+4
+t438_0
+axis1t439_0"
+ReduceMean*
+keepdims 
+
+t438_0
+t439_0t440_0"Sub
+
+t440_0
+t440_0t441_0"Mul
+4
+t441_0
+axis1t442_0"
+ReduceMean*
+keepdims 
+
+t442_0
+epst443_0"Add
+
+t443_0t444_0"Sqrt
+
+t440_0
+t444_0t445_0"Div
+c
+t445_0
+encoders.3.12.conv1.weight
+encoders.3.12.conv1.biast446_0"Conv*
+kernel_shape@@ 
+…
+t446_0
+encoders.3.12.conv2.weight
+encoders.3.12.conv2.biast447_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t447_0t448_0t448_1"Split*
+axis *
+num_outputs 
+
+t448_0
+t448_1t449_0"Mul
+4
+t449_0
+axis3t450_0"
+ReduceMean*
+keepdims 
+4
+t450_0
+axis2t451_0"
+ReduceMean*
+keepdims 
+_
+t451_0
+encoders.3.12.sca.weight
+encoders.3.12.sca.biast452_0"Conv*
+kernel_shape@@ 
+
+t449_0
+t452_0t453_0"Mul
+c
+t453_0
+encoders.3.12.conv3.weight
+encoders.3.12.conv3.biast454_0"Conv*
+kernel_shape@@ 
+
+t438_0
+t454_0t455_0"Add
+4
+t455_0
+axis1t456_0"
+ReduceMean*
+keepdims 
+
+t455_0
+t456_0t457_0"Sub
+
+t457_0
+t457_0t458_0"Mul
+4
+t458_0
+axis1t459_0"
+ReduceMean*
+keepdims 
+
+t459_0
+epst460_0"Add
+
+t460_0t461_0"Sqrt
+
+t457_0
+t461_0t462_0"Div
+c
+t462_0
+encoders.3.12.conv4.weight
+encoders.3.12.conv4.biast463_0"Conv*
+kernel_shape@@ 
+@
+t463_0t464_0t464_1"Split*
+axis *
+num_outputs 
+
+t464_0
+t464_1t465_0"Mul
+c
+t465_0
+encoders.3.12.conv5.weight
+encoders.3.12.conv5.biast466_0"Conv*
+kernel_shape@@ 
+
+t455_0
+t466_0t467_0"Add
+4
+t467_0
+axis1t468_0"
+ReduceMean*
+keepdims 
+
+t467_0
+t468_0t469_0"Sub
+
+t469_0
+t469_0t470_0"Mul
+4
+t470_0
+axis1t471_0"
+ReduceMean*
+keepdims 
+
+t471_0
+epst472_0"Add
+
+t472_0t473_0"Sqrt
+
+t469_0
+t473_0t474_0"Div
+c
+t474_0
+encoders.3.13.conv1.weight
+encoders.3.13.conv1.biast475_0"Conv*
+kernel_shape@@ 
+…
+t475_0
+encoders.3.13.conv2.weight
+encoders.3.13.conv2.biast476_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t476_0t477_0t477_1"Split*
+axis *
+num_outputs 
+
+t477_0
+t477_1t478_0"Mul
+4
+t478_0
+axis3t479_0"
+ReduceMean*
+keepdims 
+4
+t479_0
+axis2t480_0"
+ReduceMean*
+keepdims 
+_
+t480_0
+encoders.3.13.sca.weight
+encoders.3.13.sca.biast481_0"Conv*
+kernel_shape@@ 
+
+t478_0
+t481_0t482_0"Mul
+c
+t482_0
+encoders.3.13.conv3.weight
+encoders.3.13.conv3.biast483_0"Conv*
+kernel_shape@@ 
+
+t467_0
+t483_0t484_0"Add
+4
+t484_0
+axis1t485_0"
+ReduceMean*
+keepdims 
+
+t484_0
+t485_0t486_0"Sub
+
+t486_0
+t486_0t487_0"Mul
+4
+t487_0
+axis1t488_0"
+ReduceMean*
+keepdims 
+
+t488_0
+epst489_0"Add
+
+t489_0t490_0"Sqrt
+
+t486_0
+t490_0t491_0"Div
+c
+t491_0
+encoders.3.13.conv4.weight
+encoders.3.13.conv4.biast492_0"Conv*
+kernel_shape@@ 
+@
+t492_0t493_0t493_1"Split*
+axis *
+num_outputs 
+
+t493_0
+t493_1t494_0"Mul
+c
+t494_0
+encoders.3.13.conv5.weight
+encoders.3.13.conv5.biast495_0"Conv*
+kernel_shape@@ 
+
+t484_0
+t495_0t496_0"Add
+4
+t496_0
+axis1t497_0"
+ReduceMean*
+keepdims 
+
+t496_0
+t497_0t498_0"Sub
+
+t498_0
+t498_0t499_0"Mul
+4
+t499_0
+axis1t500_0"
+ReduceMean*
+keepdims 
+
+t500_0
+epst501_0"Add
+
+t501_0t502_0"Sqrt
+
+t498_0
+t502_0t503_0"Div
+c
+t503_0
+encoders.3.14.conv1.weight
+encoders.3.14.conv1.biast504_0"Conv*
+kernel_shape@@ 
+…
+t504_0
+encoders.3.14.conv2.weight
+encoders.3.14.conv2.biast505_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t505_0t506_0t506_1"Split*
+axis *
+num_outputs 
+
+t506_0
+t506_1t507_0"Mul
+4
+t507_0
+axis3t508_0"
+ReduceMean*
+keepdims 
+4
+t508_0
+axis2t509_0"
+ReduceMean*
+keepdims 
+_
+t509_0
+encoders.3.14.sca.weight
+encoders.3.14.sca.biast510_0"Conv*
+kernel_shape@@ 
+
+t507_0
+t510_0t511_0"Mul
+c
+t511_0
+encoders.3.14.conv3.weight
+encoders.3.14.conv3.biast512_0"Conv*
+kernel_shape@@ 
+
+t496_0
+t512_0t513_0"Add
+4
+t513_0
+axis1t514_0"
+ReduceMean*
+keepdims 
+
+t513_0
+t514_0t515_0"Sub
+
+t515_0
+t515_0t516_0"Mul
+4
+t516_0
+axis1t517_0"
+ReduceMean*
+keepdims 
+
+t517_0
+epst518_0"Add
+
+t518_0t519_0"Sqrt
+
+t515_0
+t519_0t520_0"Div
+c
+t520_0
+encoders.3.14.conv4.weight
+encoders.3.14.conv4.biast521_0"Conv*
+kernel_shape@@ 
+@
+t521_0t522_0t522_1"Split*
+axis *
+num_outputs 
+
+t522_0
+t522_1t523_0"Mul
+c
+t523_0
+encoders.3.14.conv5.weight
+encoders.3.14.conv5.biast524_0"Conv*
+kernel_shape@@ 
+
+t513_0
+t524_0t525_0"Add
+4
+t525_0
+axis1t526_0"
+ReduceMean*
+keepdims 
+
+t525_0
+t526_0t527_0"Sub
+
+t527_0
+t527_0t528_0"Mul
+4
+t528_0
+axis1t529_0"
+ReduceMean*
+keepdims 
+
+t529_0
+epst530_0"Add
+
+t530_0t531_0"Sqrt
+
+t527_0
+t531_0t532_0"Div
+c
+t532_0
+encoders.3.15.conv1.weight
+encoders.3.15.conv1.biast533_0"Conv*
+kernel_shape@@ 
+…
+t533_0
+encoders.3.15.conv2.weight
+encoders.3.15.conv2.biast534_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t534_0t535_0t535_1"Split*
+axis *
+num_outputs 
+
+t535_0
+t535_1t536_0"Mul
+4
+t536_0
+axis3t537_0"
+ReduceMean*
+keepdims 
+4
+t537_0
+axis2t538_0"
+ReduceMean*
+keepdims 
+_
+t538_0
+encoders.3.15.sca.weight
+encoders.3.15.sca.biast539_0"Conv*
+kernel_shape@@ 
+
+t536_0
+t539_0t540_0"Mul
+c
+t540_0
+encoders.3.15.conv3.weight
+encoders.3.15.conv3.biast541_0"Conv*
+kernel_shape@@ 
+
+t525_0
+t541_0t542_0"Add
+4
+t542_0
+axis1t543_0"
+ReduceMean*
+keepdims 
+
+t542_0
+t543_0t544_0"Sub
+
+t544_0
+t544_0t545_0"Mul
+4
+t545_0
+axis1t546_0"
+ReduceMean*
+keepdims 
+
+t546_0
+epst547_0"Add
+
+t547_0t548_0"Sqrt
+
+t544_0
+t548_0t549_0"Div
+c
+t549_0
+encoders.3.15.conv4.weight
+encoders.3.15.conv4.biast550_0"Conv*
+kernel_shape@@ 
+@
+t550_0t551_0t551_1"Split*
+axis *
+num_outputs 
+
+t551_0
+t551_1t552_0"Mul
+c
+t552_0
+encoders.3.15.conv5.weight
+encoders.3.15.conv5.biast553_0"Conv*
+kernel_shape@@ 
+
+t542_0
+t553_0t554_0"Add
+4
+t554_0
+axis1t555_0"
+ReduceMean*
+keepdims 
+
+t554_0
+t555_0t556_0"Sub
+
+t556_0
+t556_0t557_0"Mul
+4
+t557_0
+axis1t558_0"
+ReduceMean*
+keepdims 
+
+t558_0
+epst559_0"Add
+
+t559_0t560_0"Sqrt
+
+t556_0
+t560_0t561_0"Div
+c
+t561_0
+encoders.3.16.conv1.weight
+encoders.3.16.conv1.biast562_0"Conv*
+kernel_shape@@ 
+…
+t562_0
+encoders.3.16.conv2.weight
+encoders.3.16.conv2.biast563_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t563_0t564_0t564_1"Split*
+axis *
+num_outputs 
+
+t564_0
+t564_1t565_0"Mul
+4
+t565_0
+axis3t566_0"
+ReduceMean*
+keepdims 
+4
+t566_0
+axis2t567_0"
+ReduceMean*
+keepdims 
+_
+t567_0
+encoders.3.16.sca.weight
+encoders.3.16.sca.biast568_0"Conv*
+kernel_shape@@ 
+
+t565_0
+t568_0t569_0"Mul
+c
+t569_0
+encoders.3.16.conv3.weight
+encoders.3.16.conv3.biast570_0"Conv*
+kernel_shape@@ 
+
+t554_0
+t570_0t571_0"Add
+4
+t571_0
+axis1t572_0"
+ReduceMean*
+keepdims 
+
+t571_0
+t572_0t573_0"Sub
+
+t573_0
+t573_0t574_0"Mul
+4
+t574_0
+axis1t575_0"
+ReduceMean*
+keepdims 
+
+t575_0
+epst576_0"Add
+
+t576_0t577_0"Sqrt
+
+t573_0
+t577_0t578_0"Div
+c
+t578_0
+encoders.3.16.conv4.weight
+encoders.3.16.conv4.biast579_0"Conv*
+kernel_shape@@ 
+@
+t579_0t580_0t580_1"Split*
+axis *
+num_outputs 
+
+t580_0
+t580_1t581_0"Mul
+c
+t581_0
+encoders.3.16.conv5.weight
+encoders.3.16.conv5.biast582_0"Conv*
+kernel_shape@@ 
+
+t571_0
+t582_0t583_0"Add
+4
+t583_0
+axis1t584_0"
+ReduceMean*
+keepdims 
+
+t583_0
+t584_0t585_0"Sub
+
+t585_0
+t585_0t586_0"Mul
+4
+t586_0
+axis1t587_0"
+ReduceMean*
+keepdims 
+
+t587_0
+epst588_0"Add
+
+t588_0t589_0"Sqrt
+
+t585_0
+t589_0t590_0"Div
+c
+t590_0
+encoders.3.17.conv1.weight
+encoders.3.17.conv1.biast591_0"Conv*
+kernel_shape@@ 
+…
+t591_0
+encoders.3.17.conv2.weight
+encoders.3.17.conv2.biast592_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t592_0t593_0t593_1"Split*
+axis *
+num_outputs 
+
+t593_0
+t593_1t594_0"Mul
+4
+t594_0
+axis3t595_0"
+ReduceMean*
+keepdims 
+4
+t595_0
+axis2t596_0"
+ReduceMean*
+keepdims 
+_
+t596_0
+encoders.3.17.sca.weight
+encoders.3.17.sca.biast597_0"Conv*
+kernel_shape@@ 
+
+t594_0
+t597_0t598_0"Mul
+c
+t598_0
+encoders.3.17.conv3.weight
+encoders.3.17.conv3.biast599_0"Conv*
+kernel_shape@@ 
+
+t583_0
+t599_0t600_0"Add
+4
+t600_0
+axis1t601_0"
+ReduceMean*
+keepdims 
+
+t600_0
+t601_0t602_0"Sub
+
+t602_0
+t602_0t603_0"Mul
+4
+t603_0
+axis1t604_0"
+ReduceMean*
+keepdims 
+
+t604_0
+epst605_0"Add
+
+t605_0t606_0"Sqrt
+
+t602_0
+t606_0t607_0"Div
+c
+t607_0
+encoders.3.17.conv4.weight
+encoders.3.17.conv4.biast608_0"Conv*
+kernel_shape@@ 
+@
+t608_0t609_0t609_1"Split*
+axis *
+num_outputs 
+
+t609_0
+t609_1t610_0"Mul
+c
+t610_0
+encoders.3.17.conv5.weight
+encoders.3.17.conv5.biast611_0"Conv*
+kernel_shape@@ 
+
+t600_0
+t611_0t612_0"Add
+4
+t612_0
+axis1t613_0"
+ReduceMean*
+keepdims 
+
+t612_0
+t613_0t614_0"Sub
+
+t614_0
+t614_0t615_0"Mul
+4
+t615_0
+axis1t616_0"
+ReduceMean*
+keepdims 
+
+t616_0
+epst617_0"Add
+
+t617_0t618_0"Sqrt
+
+t614_0
+t618_0t619_0"Div
+c
+t619_0
+encoders.3.18.conv1.weight
+encoders.3.18.conv1.biast620_0"Conv*
+kernel_shape@@ 
+…
+t620_0
+encoders.3.18.conv2.weight
+encoders.3.18.conv2.biast621_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t621_0t622_0t622_1"Split*
+axis *
+num_outputs 
+
+t622_0
+t622_1t623_0"Mul
+4
+t623_0
+axis3t624_0"
+ReduceMean*
+keepdims 
+4
+t624_0
+axis2t625_0"
+ReduceMean*
+keepdims 
+_
+t625_0
+encoders.3.18.sca.weight
+encoders.3.18.sca.biast626_0"Conv*
+kernel_shape@@ 
+
+t623_0
+t626_0t627_0"Mul
+c
+t627_0
+encoders.3.18.conv3.weight
+encoders.3.18.conv3.biast628_0"Conv*
+kernel_shape@@ 
+
+t612_0
+t628_0t629_0"Add
+4
+t629_0
+axis1t630_0"
+ReduceMean*
+keepdims 
+
+t629_0
+t630_0t631_0"Sub
+
+t631_0
+t631_0t632_0"Mul
+4
+t632_0
+axis1t633_0"
+ReduceMean*
+keepdims 
+
+t633_0
+epst634_0"Add
+
+t634_0t635_0"Sqrt
+
+t631_0
+t635_0t636_0"Div
+c
+t636_0
+encoders.3.18.conv4.weight
+encoders.3.18.conv4.biast637_0"Conv*
+kernel_shape@@ 
+@
+t637_0t638_0t638_1"Split*
+axis *
+num_outputs 
+
+t638_0
+t638_1t639_0"Mul
+c
+t639_0
+encoders.3.18.conv5.weight
+encoders.3.18.conv5.biast640_0"Conv*
+kernel_shape@@ 
+
+t629_0
+t640_0t641_0"Add
+4
+t641_0
+axis1t642_0"
+ReduceMean*
+keepdims 
+
+t641_0
+t642_0t643_0"Sub
+
+t643_0
+t643_0t644_0"Mul
+4
+t644_0
+axis1t645_0"
+ReduceMean*
+keepdims 
+
+t645_0
+epst646_0"Add
+
+t646_0t647_0"Sqrt
+
+t643_0
+t647_0t648_0"Div
+c
+t648_0
+encoders.3.19.conv1.weight
+encoders.3.19.conv1.biast649_0"Conv*
+kernel_shape@@ 
+…
+t649_0
+encoders.3.19.conv2.weight
+encoders.3.19.conv2.biast650_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t650_0t651_0t651_1"Split*
+axis *
+num_outputs 
+
+t651_0
+t651_1t652_0"Mul
+4
+t652_0
+axis3t653_0"
+ReduceMean*
+keepdims 
+4
+t653_0
+axis2t654_0"
+ReduceMean*
+keepdims 
+_
+t654_0
+encoders.3.19.sca.weight
+encoders.3.19.sca.biast655_0"Conv*
+kernel_shape@@ 
+
+t652_0
+t655_0t656_0"Mul
+c
+t656_0
+encoders.3.19.conv3.weight
+encoders.3.19.conv3.biast657_0"Conv*
+kernel_shape@@ 
+
+t641_0
+t657_0t658_0"Add
+4
+t658_0
+axis1t659_0"
+ReduceMean*
+keepdims 
+
+t658_0
+t659_0t660_0"Sub
+
+t660_0
+t660_0t661_0"Mul
+4
+t661_0
+axis1t662_0"
+ReduceMean*
+keepdims 
+
+t662_0
+epst663_0"Add
+
+t663_0t664_0"Sqrt
+
+t660_0
+t664_0t665_0"Div
+c
+t665_0
+encoders.3.19.conv4.weight
+encoders.3.19.conv4.biast666_0"Conv*
+kernel_shape@@ 
+@
+t666_0t667_0t667_1"Split*
+axis *
+num_outputs 
+
+t667_0
+t667_1t668_0"Mul
+c
+t668_0
+encoders.3.19.conv5.weight
+encoders.3.19.conv5.biast669_0"Conv*
+kernel_shape@@ 
+
+t658_0
+t669_0t670_0"Add
+4
+t670_0
+axis1t671_0"
+ReduceMean*
+keepdims 
+
+t670_0
+t671_0t672_0"Sub
+
+t672_0
+t672_0t673_0"Mul
+4
+t673_0
+axis1t674_0"
+ReduceMean*
+keepdims 
+
+t674_0
+epst675_0"Add
+
+t675_0t676_0"Sqrt
+
+t672_0
+t676_0t677_0"Div
+c
+t677_0
+encoders.3.20.conv1.weight
+encoders.3.20.conv1.biast678_0"Conv*
+kernel_shape@@ 
+…
+t678_0
+encoders.3.20.conv2.weight
+encoders.3.20.conv2.biast679_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t679_0t680_0t680_1"Split*
+axis *
+num_outputs 
+
+t680_0
+t680_1t681_0"Mul
+4
+t681_0
+axis3t682_0"
+ReduceMean*
+keepdims 
+4
+t682_0
+axis2t683_0"
+ReduceMean*
+keepdims 
+_
+t683_0
+encoders.3.20.sca.weight
+encoders.3.20.sca.biast684_0"Conv*
+kernel_shape@@ 
+
+t681_0
+t684_0t685_0"Mul
+c
+t685_0
+encoders.3.20.conv3.weight
+encoders.3.20.conv3.biast686_0"Conv*
+kernel_shape@@ 
+
+t670_0
+t686_0t687_0"Add
+4
+t687_0
+axis1t688_0"
+ReduceMean*
+keepdims 
+
+t687_0
+t688_0t689_0"Sub
+
+t689_0
+t689_0t690_0"Mul
+4
+t690_0
+axis1t691_0"
+ReduceMean*
+keepdims 
+
+t691_0
+epst692_0"Add
+
+t692_0t693_0"Sqrt
+
+t689_0
+t693_0t694_0"Div
+c
+t694_0
+encoders.3.20.conv4.weight
+encoders.3.20.conv4.biast695_0"Conv*
+kernel_shape@@ 
+@
+t695_0t696_0t696_1"Split*
+axis *
+num_outputs 
+
+t696_0
+t696_1t697_0"Mul
+c
+t697_0
+encoders.3.20.conv5.weight
+encoders.3.20.conv5.biast698_0"Conv*
+kernel_shape@@ 
+
+t687_0
+t698_0t699_0"Add
+4
+t699_0
+axis1t700_0"
+ReduceMean*
+keepdims 
+
+t699_0
+t700_0t701_0"Sub
+
+t701_0
+t701_0t702_0"Mul
+4
+t702_0
+axis1t703_0"
+ReduceMean*
+keepdims 
+
+t703_0
+epst704_0"Add
+
+t704_0t705_0"Sqrt
+
+t701_0
+t705_0t706_0"Div
+c
+t706_0
+encoders.3.21.conv1.weight
+encoders.3.21.conv1.biast707_0"Conv*
+kernel_shape@@ 
+…
+t707_0
+encoders.3.21.conv2.weight
+encoders.3.21.conv2.biast708_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t708_0t709_0t709_1"Split*
+axis *
+num_outputs 
+
+t709_0
+t709_1t710_0"Mul
+4
+t710_0
+axis3t711_0"
+ReduceMean*
+keepdims 
+4
+t711_0
+axis2t712_0"
+ReduceMean*
+keepdims 
+_
+t712_0
+encoders.3.21.sca.weight
+encoders.3.21.sca.biast713_0"Conv*
+kernel_shape@@ 
+
+t710_0
+t713_0t714_0"Mul
+c
+t714_0
+encoders.3.21.conv3.weight
+encoders.3.21.conv3.biast715_0"Conv*
+kernel_shape@@ 
+
+t699_0
+t715_0t716_0"Add
+4
+t716_0
+axis1t717_0"
+ReduceMean*
+keepdims 
+
+t716_0
+t717_0t718_0"Sub
+
+t718_0
+t718_0t719_0"Mul
+4
+t719_0
+axis1t720_0"
+ReduceMean*
+keepdims 
+
+t720_0
+epst721_0"Add
+
+t721_0t722_0"Sqrt
+
+t718_0
+t722_0t723_0"Div
+c
+t723_0
+encoders.3.21.conv4.weight
+encoders.3.21.conv4.biast724_0"Conv*
+kernel_shape@@ 
+@
+t724_0t725_0t725_1"Split*
+axis *
+num_outputs 
+
+t725_0
+t725_1t726_0"Mul
+c
+t726_0
+encoders.3.21.conv5.weight
+encoders.3.21.conv5.biast727_0"Conv*
+kernel_shape@@ 
+
+t716_0
+t727_0t728_0"Add
+4
+t728_0
+axis1t729_0"
+ReduceMean*
+keepdims 
+
+t728_0
+t729_0t730_0"Sub
+
+t730_0
+t730_0t731_0"Mul
+4
+t731_0
+axis1t732_0"
+ReduceMean*
+keepdims 
+
+t732_0
+epst733_0"Add
+
+t733_0t734_0"Sqrt
+
+t730_0
+t734_0t735_0"Div
+c
+t735_0
+encoders.3.22.conv1.weight
+encoders.3.22.conv1.biast736_0"Conv*
+kernel_shape@@ 
+…
+t736_0
+encoders.3.22.conv2.weight
+encoders.3.22.conv2.biast737_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t737_0t738_0t738_1"Split*
+axis *
+num_outputs 
+
+t738_0
+t738_1t739_0"Mul
+4
+t739_0
+axis3t740_0"
+ReduceMean*
+keepdims 
+4
+t740_0
+axis2t741_0"
+ReduceMean*
+keepdims 
+_
+t741_0
+encoders.3.22.sca.weight
+encoders.3.22.sca.biast742_0"Conv*
+kernel_shape@@ 
+
+t739_0
+t742_0t743_0"Mul
+c
+t743_0
+encoders.3.22.conv3.weight
+encoders.3.22.conv3.biast744_0"Conv*
+kernel_shape@@ 
+
+t728_0
+t744_0t745_0"Add
+4
+t745_0
+axis1t746_0"
+ReduceMean*
+keepdims 
+
+t745_0
+t746_0t747_0"Sub
+
+t747_0
+t747_0t748_0"Mul
+4
+t748_0
+axis1t749_0"
+ReduceMean*
+keepdims 
+
+t749_0
+epst750_0"Add
+
+t750_0t751_0"Sqrt
+
+t747_0
+t751_0t752_0"Div
+c
+t752_0
+encoders.3.22.conv4.weight
+encoders.3.22.conv4.biast753_0"Conv*
+kernel_shape@@ 
+@
+t753_0t754_0t754_1"Split*
+axis *
+num_outputs 
+
+t754_0
+t754_1t755_0"Mul
+c
+t755_0
+encoders.3.22.conv5.weight
+encoders.3.22.conv5.biast756_0"Conv*
+kernel_shape@@ 
+
+t745_0
+t756_0t757_0"Add
+4
+t757_0
+axis1t758_0"
+ReduceMean*
+keepdims 
+
+t757_0
+t758_0t759_0"Sub
+
+t759_0
+t759_0t760_0"Mul
+4
+t760_0
+axis1t761_0"
+ReduceMean*
+keepdims 
+
+t761_0
+epst762_0"Add
+
+t762_0t763_0"Sqrt
+
+t759_0
+t763_0t764_0"Div
+c
+t764_0
+encoders.3.23.conv1.weight
+encoders.3.23.conv1.biast765_0"Conv*
+kernel_shape@@ 
+…
+t765_0
+encoders.3.23.conv2.weight
+encoders.3.23.conv2.biast766_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t766_0t767_0t767_1"Split*
+axis *
+num_outputs 
+
+t767_0
+t767_1t768_0"Mul
+4
+t768_0
+axis3t769_0"
+ReduceMean*
+keepdims 
+4
+t769_0
+axis2t770_0"
+ReduceMean*
+keepdims 
+_
+t770_0
+encoders.3.23.sca.weight
+encoders.3.23.sca.biast771_0"Conv*
+kernel_shape@@ 
+
+t768_0
+t771_0t772_0"Mul
+c
+t772_0
+encoders.3.23.conv3.weight
+encoders.3.23.conv3.biast773_0"Conv*
+kernel_shape@@ 
+
+t757_0
+t773_0t774_0"Add
+4
+t774_0
+axis1t775_0"
+ReduceMean*
+keepdims 
+
+t774_0
+t775_0t776_0"Sub
+
+t776_0
+t776_0t777_0"Mul
+4
+t777_0
+axis1t778_0"
+ReduceMean*
+keepdims 
+
+t778_0
+epst779_0"Add
+
+t779_0t780_0"Sqrt
+
+t776_0
+t780_0t781_0"Div
+c
+t781_0
+encoders.3.23.conv4.weight
+encoders.3.23.conv4.biast782_0"Conv*
+kernel_shape@@ 
+@
+t782_0t783_0t783_1"Split*
+axis *
+num_outputs 
+
+t783_0
+t783_1t784_0"Mul
+c
+t784_0
+encoders.3.23.conv5.weight
+encoders.3.23.conv5.biast785_0"Conv*
+kernel_shape@@ 
+
+t774_0
+t785_0t786_0"Add
+4
+t786_0
+axis1t787_0"
+ReduceMean*
+keepdims 
+
+t786_0
+t787_0t788_0"Sub
+
+t788_0
+t788_0t789_0"Mul
+4
+t789_0
+axis1t790_0"
+ReduceMean*
+keepdims 
+
+t790_0
+epst791_0"Add
+
+t791_0t792_0"Sqrt
+
+t788_0
+t792_0t793_0"Div
+c
+t793_0
+encoders.3.24.conv1.weight
+encoders.3.24.conv1.biast794_0"Conv*
+kernel_shape@@ 
+…
+t794_0
+encoders.3.24.conv2.weight
+encoders.3.24.conv2.biast795_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t795_0t796_0t796_1"Split*
+axis *
+num_outputs 
+
+t796_0
+t796_1t797_0"Mul
+4
+t797_0
+axis3t798_0"
+ReduceMean*
+keepdims 
+4
+t798_0
+axis2t799_0"
+ReduceMean*
+keepdims 
+_
+t799_0
+encoders.3.24.sca.weight
+encoders.3.24.sca.biast800_0"Conv*
+kernel_shape@@ 
+
+t797_0
+t800_0t801_0"Mul
+c
+t801_0
+encoders.3.24.conv3.weight
+encoders.3.24.conv3.biast802_0"Conv*
+kernel_shape@@ 
+
+t786_0
+t802_0t803_0"Add
+4
+t803_0
+axis1t804_0"
+ReduceMean*
+keepdims 
+
+t803_0
+t804_0t805_0"Sub
+
+t805_0
+t805_0t806_0"Mul
+4
+t806_0
+axis1t807_0"
+ReduceMean*
+keepdims 
+
+t807_0
+epst808_0"Add
+
+t808_0t809_0"Sqrt
+
+t805_0
+t809_0t810_0"Div
+c
+t810_0
+encoders.3.24.conv4.weight
+encoders.3.24.conv4.biast811_0"Conv*
+kernel_shape@@ 
+@
+t811_0t812_0t812_1"Split*
+axis *
+num_outputs 
+
+t812_0
+t812_1t813_0"Mul
+c
+t813_0
+encoders.3.24.conv5.weight
+encoders.3.24.conv5.biast814_0"Conv*
+kernel_shape@@ 
+
+t803_0
+t814_0t815_0"Add
+4
+t815_0
+axis1t816_0"
+ReduceMean*
+keepdims 
+
+t815_0
+t816_0t817_0"Sub
+
+t817_0
+t817_0t818_0"Mul
+4
+t818_0
+axis1t819_0"
+ReduceMean*
+keepdims 
+
+t819_0
+epst820_0"Add
+
+t820_0t821_0"Sqrt
+
+t817_0
+t821_0t822_0"Div
+c
+t822_0
+encoders.3.25.conv1.weight
+encoders.3.25.conv1.biast823_0"Conv*
+kernel_shape@@ 
+…
+t823_0
+encoders.3.25.conv2.weight
+encoders.3.25.conv2.biast824_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t824_0t825_0t825_1"Split*
+axis *
+num_outputs 
+
+t825_0
+t825_1t826_0"Mul
+4
+t826_0
+axis3t827_0"
+ReduceMean*
+keepdims 
+4
+t827_0
+axis2t828_0"
+ReduceMean*
+keepdims 
+_
+t828_0
+encoders.3.25.sca.weight
+encoders.3.25.sca.biast829_0"Conv*
+kernel_shape@@ 
+
+t826_0
+t829_0t830_0"Mul
+c
+t830_0
+encoders.3.25.conv3.weight
+encoders.3.25.conv3.biast831_0"Conv*
+kernel_shape@@ 
+
+t815_0
+t831_0t832_0"Add
+4
+t832_0
+axis1t833_0"
+ReduceMean*
+keepdims 
+
+t832_0
+t833_0t834_0"Sub
+
+t834_0
+t834_0t835_0"Mul
+4
+t835_0
+axis1t836_0"
+ReduceMean*
+keepdims 
+
+t836_0
+epst837_0"Add
+
+t837_0t838_0"Sqrt
+
+t834_0
+t838_0t839_0"Div
+c
+t839_0
+encoders.3.25.conv4.weight
+encoders.3.25.conv4.biast840_0"Conv*
+kernel_shape@@ 
+@
+t840_0t841_0t841_1"Split*
+axis *
+num_outputs 
+
+t841_0
+t841_1t842_0"Mul
+c
+t842_0
+encoders.3.25.conv5.weight
+encoders.3.25.conv5.biast843_0"Conv*
+kernel_shape@@ 
+
+t832_0
+t843_0t844_0"Add
+4
+t844_0
+axis1t845_0"
+ReduceMean*
+keepdims 
+
+t844_0
+t845_0t846_0"Sub
+
+t846_0
+t846_0t847_0"Mul
+4
+t847_0
+axis1t848_0"
+ReduceMean*
+keepdims 
+
+t848_0
+epst849_0"Add
+
+t849_0t850_0"Sqrt
+
+t846_0
+t850_0t851_0"Div
+c
+t851_0
+encoders.3.26.conv1.weight
+encoders.3.26.conv1.biast852_0"Conv*
+kernel_shape@@ 
+…
+t852_0
+encoders.3.26.conv2.weight
+encoders.3.26.conv2.biast853_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t853_0t854_0t854_1"Split*
+axis *
+num_outputs 
+
+t854_0
+t854_1t855_0"Mul
+4
+t855_0
+axis3t856_0"
+ReduceMean*
+keepdims 
+4
+t856_0
+axis2t857_0"
+ReduceMean*
+keepdims 
+_
+t857_0
+encoders.3.26.sca.weight
+encoders.3.26.sca.biast858_0"Conv*
+kernel_shape@@ 
+
+t855_0
+t858_0t859_0"Mul
+c
+t859_0
+encoders.3.26.conv3.weight
+encoders.3.26.conv3.biast860_0"Conv*
+kernel_shape@@ 
+
+t844_0
+t860_0t861_0"Add
+4
+t861_0
+axis1t862_0"
+ReduceMean*
+keepdims 
+
+t861_0
+t862_0t863_0"Sub
+
+t863_0
+t863_0t864_0"Mul
+4
+t864_0
+axis1t865_0"
+ReduceMean*
+keepdims 
+
+t865_0
+epst866_0"Add
+
+t866_0t867_0"Sqrt
+
+t863_0
+t867_0t868_0"Div
+c
+t868_0
+encoders.3.26.conv4.weight
+encoders.3.26.conv4.biast869_0"Conv*
+kernel_shape@@ 
+@
+t869_0t870_0t870_1"Split*
+axis *
+num_outputs 
+
+t870_0
+t870_1t871_0"Mul
+c
+t871_0
+encoders.3.26.conv5.weight
+encoders.3.26.conv5.biast872_0"Conv*
+kernel_shape@@ 
+
+t861_0
+t872_0t873_0"Add
+4
+t873_0
+axis1t874_0"
+ReduceMean*
+keepdims 
+
+t873_0
+t874_0t875_0"Sub
+
+t875_0
+t875_0t876_0"Mul
+4
+t876_0
+axis1t877_0"
+ReduceMean*
+keepdims 
+
+t877_0
+epst878_0"Add
+
+t878_0t879_0"Sqrt
+
+t875_0
+t879_0t880_0"Div
+c
+t880_0
+encoders.3.27.conv1.weight
+encoders.3.27.conv1.biast881_0"Conv*
+kernel_shape@@ 
+…
+t881_0
+encoders.3.27.conv2.weight
+encoders.3.27.conv2.biast882_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t882_0t883_0t883_1"Split*
+axis *
+num_outputs 
+
+t883_0
+t883_1t884_0"Mul
+4
+t884_0
+axis3t885_0"
+ReduceMean*
+keepdims 
+4
+t885_0
+axis2t886_0"
+ReduceMean*
+keepdims 
+_
+t886_0
+encoders.3.27.sca.weight
+encoders.3.27.sca.biast887_0"Conv*
+kernel_shape@@ 
+
+t884_0
+t887_0t888_0"Mul
+c
+t888_0
+encoders.3.27.conv3.weight
+encoders.3.27.conv3.biast889_0"Conv*
+kernel_shape@@ 
+
+t873_0
+t889_0t890_0"Add
+4
+t890_0
+axis1t891_0"
+ReduceMean*
+keepdims 
+
+t890_0
+t891_0t892_0"Sub
+
+t892_0
+t892_0t893_0"Mul
+4
+t893_0
+axis1t894_0"
+ReduceMean*
+keepdims 
+
+t894_0
+epst895_0"Add
+
+t895_0t896_0"Sqrt
+
+t892_0
+t896_0t897_0"Div
+c
+t897_0
+encoders.3.27.conv4.weight
+encoders.3.27.conv4.biast898_0"Conv*
+kernel_shape@@ 
+@
+t898_0t899_0t899_1"Split*
+axis *
+num_outputs 
+
+t899_0
+t899_1t900_0"Mul
+c
+t900_0
+encoders.3.27.conv5.weight
+encoders.3.27.conv5.biast901_0"Conv*
+kernel_shape@@ 
+
+t890_0
+t901_0t902_0"Add
+]
+t902_0
+downs.3.weight
+downs.3.biast903_0"Conv*
+kernel_shape@@ *
+strides@@ 
+4
+t903_0
+axis1t904_0"
+ReduceMean*
+keepdims 
+
+t903_0
+t904_0t905_0"Sub
+
+t905_0
+t905_0t906_0"Mul
+4
+t906_0
+axis1t907_0"
+ReduceMean*
+keepdims 
+
+t907_0
+epst908_0"Add
+
+t908_0t909_0"Sqrt
+
+t905_0
+t909_0t910_0"Div
+c
+t910_0
+middle_blks.0.conv1.weight
+middle_blks.0.conv1.biast911_0"Conv*
+kernel_shape@@ 
+…
+t911_0
+middle_blks.0.conv2.weight
+middle_blks.0.conv2.biast912_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t912_0t913_0t913_1"Split*
+axis *
+num_outputs 
+
+t913_0
+t913_1t914_0"Mul
+4
+t914_0
+axis3t915_0"
+ReduceMean*
+keepdims 
+4
+t915_0
+axis2t916_0"
+ReduceMean*
+keepdims 
+_
+t916_0
+middle_blks.0.sca.weight
+middle_blks.0.sca.biast917_0"Conv*
+kernel_shape@@ 
+
+t914_0
+t917_0t918_0"Mul
+c
+t918_0
+middle_blks.0.conv3.weight
+middle_blks.0.conv3.biast919_0"Conv*
+kernel_shape@@ 
+
+t903_0
+t919_0t920_0"Add
+4
+t920_0
+axis1t921_0"
+ReduceMean*
+keepdims 
+
+t920_0
+t921_0t922_0"Sub
+
+t922_0
+t922_0t923_0"Mul
+4
+t923_0
+axis1t924_0"
+ReduceMean*
+keepdims 
+
+t924_0
+epst925_0"Add
+
+t925_0t926_0"Sqrt
+
+t922_0
+t926_0t927_0"Div
+c
+t927_0
+middle_blks.0.conv4.weight
+middle_blks.0.conv4.biast928_0"Conv*
+kernel_shape@@ 
+@
+t928_0t929_0t929_1"Split*
+axis *
+num_outputs 
+
+t929_0
+t929_1t930_0"Mul
+c
+t930_0
+middle_blks.0.conv5.weight
+middle_blks.0.conv5.biast931_0"Conv*
+kernel_shape@@ 
+
+t920_0
+t931_0t932_0"Add
+=
+t932_0
+ups.0.0.weightt933_0"Conv*
+kernel_shape@@ 
+@
+t933_0t934_0"DepthToSpace*
+	blocksize *
+mode"CRD 
+
+t934_0
+t902_0t935_0"Add
+4
+t935_0
+axis1t936_0"
+ReduceMean*
+keepdims 
+
+t935_0
+t936_0t937_0"Sub
+
+t937_0
+t937_0t938_0"Mul
+4
+t938_0
+axis1t939_0"
+ReduceMean*
+keepdims 
+
+t939_0
+epst940_0"Add
+
+t940_0t941_0"Sqrt
+
+t937_0
+t941_0t942_0"Div
+a
+t942_0
+decoders.0.0.conv1.weight
+decoders.0.0.conv1.biast943_0"Conv*
+kernel_shape@@ 
+ƒ
+t943_0
+decoders.0.0.conv2.weight
+decoders.0.0.conv2.biast944_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t944_0t945_0t945_1"Split*
+axis *
+num_outputs 
+
+t945_0
+t945_1t946_0"Mul
+4
+t946_0
+axis3t947_0"
+ReduceMean*
+keepdims 
+4
+t947_0
+axis2t948_0"
+ReduceMean*
+keepdims 
+]
+t948_0
+decoders.0.0.sca.weight
+decoders.0.0.sca.biast949_0"Conv*
+kernel_shape@@ 
+
+t946_0
+t949_0t950_0"Mul
+a
+t950_0
+decoders.0.0.conv3.weight
+decoders.0.0.conv3.biast951_0"Conv*
+kernel_shape@@ 
+
+t935_0
+t951_0t952_0"Add
+4
+t952_0
+axis1t953_0"
+ReduceMean*
+keepdims 
+
+t952_0
+t953_0t954_0"Sub
+
+t954_0
+t954_0t955_0"Mul
+4
+t955_0
+axis1t956_0"
+ReduceMean*
+keepdims 
+
+t956_0
+epst957_0"Add
+
+t957_0t958_0"Sqrt
+
+t954_0
+t958_0t959_0"Div
+a
+t959_0
+decoders.0.0.conv4.weight
+decoders.0.0.conv4.biast960_0"Conv*
+kernel_shape@@ 
+@
+t960_0t961_0t961_1"Split*
+axis *
+num_outputs 
+
+t961_0
+t961_1t962_0"Mul
+a
+t962_0
+decoders.0.0.conv5.weight
+decoders.0.0.conv5.biast963_0"Conv*
+kernel_shape@@ 
+
+t952_0
+t963_0t964_0"Add
+=
+t964_0
+ups.1.0.weightt965_0"Conv*
+kernel_shape@@ 
+@
+t965_0t966_0"DepthToSpace*
+	blocksize *
+mode"CRD 
+
+t966_0
+t89_0t967_0"Add
+4
+t967_0
+axis1t968_0"
+ReduceMean*
+keepdims 
+
+t967_0
+t968_0t969_0"Sub
+
+t969_0
+t969_0t970_0"Mul
+4
+t970_0
+axis1t971_0"
+ReduceMean*
+keepdims 
+
+t971_0
+epst972_0"Add
+
+t972_0t973_0"Sqrt
+
+t969_0
+t973_0t974_0"Div
+a
+t974_0
+decoders.1.0.conv1.weight
+decoders.1.0.conv1.biast975_0"Conv*
+kernel_shape@@ 
+ƒ
+t975_0
+decoders.1.0.conv2.weight
+decoders.1.0.conv2.biast976_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+@
+t976_0t977_0t977_1"Split*
+axis *
+num_outputs 
+
+t977_0
+t977_1t978_0"Mul
+4
+t978_0
+axis3t979_0"
+ReduceMean*
+keepdims 
+4
+t979_0
+axis2t980_0"
+ReduceMean*
+keepdims 
+]
+t980_0
+decoders.1.0.sca.weight
+decoders.1.0.sca.biast981_0"Conv*
+kernel_shape@@ 
+
+t978_0
+t981_0t982_0"Mul
+a
+t982_0
+decoders.1.0.conv3.weight
+decoders.1.0.conv3.biast983_0"Conv*
+kernel_shape@@ 
+
+t967_0
+t983_0t984_0"Add
+4
+t984_0
+axis1t985_0"
+ReduceMean*
+keepdims 
+
+t984_0
+t985_0t986_0"Sub
+
+t986_0
+t986_0t987_0"Mul
+4
+t987_0
+axis1t988_0"
+ReduceMean*
+keepdims 
+
+t988_0
+epst989_0"Add
+
+t989_0t990_0"Sqrt
+
+t986_0
+t990_0t991_0"Div
+a
+t991_0
+decoders.1.0.conv4.weight
+decoders.1.0.conv4.biast992_0"Conv*
+kernel_shape@@ 
+@
+t992_0t993_0t993_1"Split*
+axis *
+num_outputs 
+
+t993_0
+t993_1t994_0"Mul
+a
+t994_0
+decoders.1.0.conv5.weight
+decoders.1.0.conv5.biast995_0"Conv*
+kernel_shape@@ 
+
+t984_0
+t995_0t996_0"Add
+=
+t996_0
+ups.2.0.weightt997_0"Conv*
+kernel_shape@@ 
+@
+t997_0t998_0"DepthToSpace*
+	blocksize *
+mode"CRD 
+
+t998_0
+t59_0t999_0"Add
+5
+t999_0
+axis1t1000_0"
+ReduceMean*
+keepdims 
+
+t999_0
+t1000_0t1001_0"Sub
+ 
+t1001_0
+t1001_0t1002_0"Mul
+6
+t1002_0
+axis1t1003_0"
+ReduceMean*
+keepdims 
+
+t1003_0
+epst1004_0"Add
+
+t1004_0t1005_0"Sqrt
+ 
+t1001_0
+t1005_0t1006_0"Div
+c
+t1006_0
+decoders.2.0.conv1.weight
+decoders.2.0.conv1.biast1007_0"Conv*
+kernel_shape@@ 
+…
+t1007_0
+decoders.2.0.conv2.weight
+decoders.2.0.conv2.biast1008_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+C
+t1008_0t1009_0t1009_1"Split*
+axis *
+num_outputs 
+ 
+t1009_0
+t1009_1t1010_0"Mul
+6
+t1010_0
+axis3t1011_0"
+ReduceMean*
+keepdims 
+6
+t1011_0
+axis2t1012_0"
+ReduceMean*
+keepdims 
+_
+t1012_0
+decoders.2.0.sca.weight
+decoders.2.0.sca.biast1013_0"Conv*
+kernel_shape@@ 
+ 
+t1010_0
+t1013_0t1014_0"Mul
+c
+t1014_0
+decoders.2.0.conv3.weight
+decoders.2.0.conv3.biast1015_0"Conv*
+kernel_shape@@ 
+
+t999_0
+t1015_0t1016_0"Add
+6
+t1016_0
+axis1t1017_0"
+ReduceMean*
+keepdims 
+ 
+t1016_0
+t1017_0t1018_0"Sub
+ 
+t1018_0
+t1018_0t1019_0"Mul
+6
+t1019_0
+axis1t1020_0"
+ReduceMean*
+keepdims 
+
+t1020_0
+epst1021_0"Add
+
+t1021_0t1022_0"Sqrt
+ 
+t1018_0
+t1022_0t1023_0"Div
+c
+t1023_0
+decoders.2.0.conv4.weight
+decoders.2.0.conv4.biast1024_0"Conv*
+kernel_shape@@ 
+C
+t1024_0t1025_0t1025_1"Split*
+axis *
+num_outputs 
+ 
+t1025_0
+t1025_1t1026_0"Mul
+c
+t1026_0
+decoders.2.0.conv5.weight
+decoders.2.0.conv5.biast1027_0"Conv*
+kernel_shape@@ 
+ 
+t1016_0
+t1027_0t1028_0"Add
+?
+t1028_0
+ups.3.0.weightt1029_0"Conv*
+kernel_shape@@ 
+B
+t1029_0t1030_0"DepthToSpace*
+	blocksize *
+mode"CRD 
+
+t1030_0
+t29_0t1031_0"Add
+6
+t1031_0
+axis1t1032_0"
+ReduceMean*
+keepdims 
+ 
+t1031_0
+t1032_0t1033_0"Sub
+ 
+t1033_0
+t1033_0t1034_0"Mul
+6
+t1034_0
+axis1t1035_0"
+ReduceMean*
+keepdims 
+
+t1035_0
+epst1036_0"Add
+
+t1036_0t1037_0"Sqrt
+ 
+t1033_0
+t1037_0t1038_0"Div
+c
+t1038_0
+decoders.3.0.conv1.weight
+decoders.3.0.conv1.biast1039_0"Conv*
+kernel_shape@@ 
+…
+t1039_0
+decoders.3.0.conv2.weight
+decoders.3.0.conv2.biast1040_0"Conv*
+group€ *
+kernel_shape@@ *
+pads@@@@ 
+C
+t1040_0t1041_0t1041_1"Split*
+axis *
+num_outputs 
+ 
+t1041_0
+t1041_1t1042_0"Mul
+6
+t1042_0
+axis3t1043_0"
+ReduceMean*
+keepdims 
+6
+t1043_0
+axis2t1044_0"
+ReduceMean*
+keepdims 
+_
+t1044_0
+decoders.3.0.sca.weight
+decoders.3.0.sca.biast1045_0"Conv*
+kernel_shape@@ 
+ 
+t1042_0
+t1045_0t1046_0"Mul
+c
+t1046_0
+decoders.3.0.conv3.weight
+decoders.3.0.conv3.biast1047_0"Conv*
+kernel_shape@@ 
+ 
+t1031_0
+t1047_0t1048_0"Add
+6
+t1048_0
+axis1t1049_0"
+ReduceMean*
+keepdims 
+ 
+t1048_0
+t1049_0t1050_0"Sub
+ 
+t1050_0
+t1050_0t1051_0"Mul
+6
+t1051_0
+axis1t1052_0"
+ReduceMean*
+keepdims 
+
+t1052_0
+epst1053_0"Add
+
+t1053_0t1054_0"Sqrt
+ 
+t1050_0
+t1054_0t1055_0"Div
+c
+t1055_0
+decoders.3.0.conv4.weight
+decoders.3.0.conv4.biast1056_0"Conv*
+kernel_shape@@ 
+C
+t1056_0t1057_0t1057_1"Split*
+axis *
+num_outputs 
+ 
+t1057_0
+t1057_1t1058_0"Mul
+c
+t1058_0
+decoders.3.0.conv5.weight
+decoders.3.0.conv5.biast1059_0"Conv*
+kernel_shape@@ 
+ 
+t1048_0
+t1059_0t1060_0"Add
+^
+t1060_0
+ending.weight
+ending.biast1061_0"Conv*
+kernel_shape@@ *
+pads@@@@ 
+
+t1061_0
+inputoutput"Addnafnet64*V€Bdecoders.0.0.conv1.biasj
+locationweights.binj
+offset0j
+length4096p*e€€Bdecoders.0.0.conv1.weightj
+locationweights.binj
+offset4096j
+length2097152p*\€Bdecoders.0.0.conv2.biasj
+locationweights.binj
+offset2101248j
+length4096p*e€Bdecoders.0.0.conv2.weightj
+locationweights.binj
+offset2105344j
+length36864p*\€Bdecoders.0.0.conv3.biasj
+locationweights.binj
+offset2142208j
+length2048p*h€€Bdecoders.0.0.conv3.weightj
+locationweights.binj
+offset2144256j
+length1048576p*\€Bdecoders.0.0.conv4.biasj
+locationweights.binj
+offset3192832j
+length4096p*h€€Bdecoders.0.0.conv4.weightj
+locationweights.binj
+offset3196928j
+length2097152p*\€Bdecoders.0.0.conv5.biasj
+locationweights.binj
+offset5294080j
+length2048p*h€€Bdecoders.0.0.conv5.weightj
+locationweights.binj
+offset5296128j
+length1048576p*Z€Bdecoders.0.0.sca.biasj
+locationweights.binj
+offset6344704j
+length2048p*f€€Bdecoders.0.0.sca.weightj
+locationweights.binj
+offset6346752j
+length1048576p*\€Bdecoders.1.0.conv1.biasj
+locationweights.binj
+offset7395328j
+length2048p*g€€Bdecoders.1.0.conv1.weightj
+locationweights.binj
+offset7397376j
+length524288p*\€Bdecoders.1.0.conv2.biasj
+locationweights.binj
+offset7921664j
+length2048p*e€Bdecoders.1.0.conv2.weightj
+locationweights.binj
+offset7923712j
+length18432p*\€Bdecoders.1.0.conv3.biasj
+locationweights.binj
+offset7942144j
+length1024p*g€€Bdecoders.1.0.conv3.weightj
+locationweights.binj
+offset7943168j
+length262144p*\€Bdecoders.1.0.conv4.biasj
+locationweights.binj
+offset8205312j
+length2048p*g€€Bdecoders.1.0.conv4.weightj
+locationweights.binj
+offset8207360j
+length524288p*\€Bdecoders.1.0.conv5.biasj
+locationweights.binj
+offset8731648j
+length1024p*g€€Bdecoders.1.0.conv5.weightj
+locationweights.binj
+offset8732672j
+length262144p*Z€Bdecoders.1.0.sca.biasj
+locationweights.binj
+offset8994816j
+length1024p*e€€Bdecoders.1.0.sca.weightj
+locationweights.binj
+offset8995840j
+length262144p*\€Bdecoders.2.0.conv1.biasj
+locationweights.binj
+offset9257984j
+length1024p*g€€Bdecoders.2.0.conv1.weightj
+locationweights.binj
+offset9259008j
+length131072p*\€Bdecoders.2.0.conv2.biasj
+locationweights.binj
+offset9390080j
+length1024p*d€Bdecoders.2.0.conv2.weightj
+locationweights.binj
+offset9391104j
+length9216p*[€Bdecoders.2.0.conv3.biasj
+locationweights.binj
+offset9400320j
+length512p*f€€Bdecoders.2.0.conv3.weightj
+locationweights.binj
+offset9400832j
+length65536p*\€Bdecoders.2.0.conv4.biasj
+locationweights.binj
+offset9466368j
+length1024p*g€€Bdecoders.2.0.conv4.weightj
+locationweights.binj
+offset9467392j
+length131072p*[€Bdecoders.2.0.conv5.biasj
+locationweights.binj
+offset9598464j
+length512p*f€€Bdecoders.2.0.conv5.weightj
+locationweights.binj
+offset9598976j
+length65536p*Y€Bdecoders.2.0.sca.biasj
+locationweights.binj
+offset9664512j
+length512p*d€€Bdecoders.2.0.sca.weightj
+locationweights.binj
+offset9665024j
+length65536p*[€Bdecoders.3.0.conv1.biasj
+locationweights.binj
+offset9730560j
+length512p*e€@Bdecoders.3.0.conv1.weightj
+locationweights.binj
+offset9731072j
+length32768p*[€Bdecoders.3.0.conv2.biasj
+locationweights.binj
+offset9763840j
+length512p*d€Bdecoders.3.0.conv2.weightj
+locationweights.binj
+offset9764352j
+length4608p*Z@Bdecoders.3.0.conv3.biasj
+locationweights.binj
+offset9768960j
+length256p*d@@Bdecoders.3.0.conv3.weightj
+locationweights.binj
+offset9769216j
+length16384p*[€Bdecoders.3.0.conv4.biasj
+locationweights.binj
+offset9785600j
+length512p*e€@Bdecoders.3.0.conv4.weightj
+locationweights.binj
+offset9786112j
+length32768p*Z@Bdecoders.3.0.conv5.biasj
+locationweights.binj
+offset9818880j
+length256p*d@@Bdecoders.3.0.conv5.weightj
+locationweights.binj
+offset9819136j
+length16384p*X@Bdecoders.3.0.sca.biasj
+locationweights.binj
+offset9835520j
+length256p*b@@Bdecoders.3.0.sca.weightj
+locationweights.binj
+offset9835776j
+length16384p*P€Bdowns.0.biasj
+locationweights.binj
+offset9852160j
+length512p*[€@Bdowns.0.weightj
+locationweights.binj
+offset9852672j
+length131072p*Q€Bdowns.1.biasj
+locationweights.binj
+offset9983744j
+length1024p*\€€Bdowns.1.weightj
+locationweights.binj
+offset9984768j
+length524288p*R€Bdowns.2.biasj
+locationweights.binj
+offset10509056j
+length2048p*^€€Bdowns.2.weightj
+locationweights.binj
+offset10511104j
+length2097152p*R€Bdowns.3.biasj
+locationweights.binj
+offset12608256j
+length4096p*^€€Bdowns.3.weightj
+locationweights.binj
+offset12612352j
+length8388608p*\€Bencoders.0.0.conv1.biasj
+locationweights.binj
+offset21000960j
+length512p*f€@Bencoders.0.0.conv1.weightj
+locationweights.binj
+offset21001472j
+length32768p*\€Bencoders.0.0.conv2.biasj
+locationweights.binj
+offset21034240j
+length512p*e€Bencoders.0.0.conv2.weightj
+locationweights.binj
+offset21034752j
+length4608p*[@Bencoders.0.0.conv3.biasj
+locationweights.binj
+offset21039360j
+length256p*e@@Bencoders.0.0.conv3.weightj
+locationweights.binj
+offset21039616j
+length16384p*\€Bencoders.0.0.conv4.biasj
+locationweights.binj
+offset21056000j
+length512p*f€@Bencoders.0.0.conv4.weightj
+locationweights.binj
+offset21056512j
+length32768p*[@Bencoders.0.0.conv5.biasj
+locationweights.binj
+offset21089280j
+length256p*e@@Bencoders.0.0.conv5.weightj
+locationweights.binj
+offset21089536j
+length16384p*Y@Bencoders.0.0.sca.biasj
+locationweights.binj
+offset21105920j
+length256p*c@@Bencoders.0.0.sca.weightj
+locationweights.binj
+offset21106176j
+length16384p*]€Bencoders.1.0.conv1.biasj
+locationweights.binj
+offset21122560j
+length1024p*h€€Bencoders.1.0.conv1.weightj
+locationweights.binj
+offset21123584j
+length131072p*]€Bencoders.1.0.conv2.biasj
+locationweights.binj
+offset21254656j
+length1024p*e€Bencoders.1.0.conv2.weightj
+locationweights.binj
+offset21255680j
+length9216p*\€Bencoders.1.0.conv3.biasj
+locationweights.binj
+offset21264896j
+length512p*g€€Bencoders.1.0.conv3.weightj
+locationweights.binj
+offset21265408j
+length65536p*]€Bencoders.1.0.conv4.biasj
+locationweights.binj
+offset21330944j
+length1024p*h€€Bencoders.1.0.conv4.weightj
+locationweights.binj
+offset21331968j
+length131072p*\€Bencoders.1.0.conv5.biasj
+locationweights.binj
+offset21463040j
+length512p*g€€Bencoders.1.0.conv5.weightj
+locationweights.binj
+offset21463552j
+length65536p*Z€Bencoders.1.0.sca.biasj
+locationweights.binj
+offset21529088j
+length512p*e€€Bencoders.1.0.sca.weightj
+locationweights.binj
+offset21529600j
+length65536p*]€Bencoders.2.0.conv1.biasj
+locationweights.binj
+offset21595136j
+length2048p*h€€Bencoders.2.0.conv1.weightj
+locationweights.binj
+offset21597184j
+length524288p*]€Bencoders.2.0.conv2.biasj
+locationweights.binj
+offset22121472j
+length2048p*f€Bencoders.2.0.conv2.weightj
+locationweights.binj
+offset22123520j
+length18432p*]€Bencoders.2.0.conv3.biasj
+locationweights.binj
+offset22141952j
+length1024p*h€€Bencoders.2.0.conv3.weightj
+locationweights.binj
+offset22142976j
+length262144p*]€Bencoders.2.0.conv4.biasj
+locationweights.binj
+offset22405120j
+length2048p*h€€Bencoders.2.0.conv4.weightj
+locationweights.binj
+offset22407168j
+length524288p*]€Bencoders.2.0.conv5.biasj
+locationweights.binj
+offset22931456j
+length1024p*h€€Bencoders.2.0.conv5.weightj
+locationweights.binj
+offset22932480j
+length262144p*[€Bencoders.2.0.sca.biasj
+locationweights.binj
+offset23194624j
+length1024p*f€€Bencoders.2.0.sca.weightj
+locationweights.binj
+offset23195648j
+length262144p*]€Bencoders.3.0.conv1.biasj
+locationweights.binj
+offset23457792j
+length4096p*i€€Bencoders.3.0.conv1.weightj
+locationweights.binj
+offset23461888j
+length2097152p*]€Bencoders.3.0.conv2.biasj
+locationweights.binj
+offset25559040j
+length4096p*f€Bencoders.3.0.conv2.weightj
+locationweights.binj
+offset25563136j
+length36864p*]€Bencoders.3.0.conv3.biasj
+locationweights.binj
+offset25600000j
+length2048p*i€€Bencoders.3.0.conv3.weightj
+locationweights.binj
+offset25602048j
+length1048576p*]€Bencoders.3.0.conv4.biasj
+locationweights.binj
+offset26650624j
+length4096p*i€€Bencoders.3.0.conv4.weightj
+locationweights.binj
+offset26654720j
+length2097152p*]€Bencoders.3.0.conv5.biasj
+locationweights.binj
+offset28751872j
+length2048p*i€€Bencoders.3.0.conv5.weightj
+locationweights.binj
+offset28753920j
+length1048576p*[€Bencoders.3.0.sca.biasj
+locationweights.binj
+offset29802496j
+length2048p*g€€Bencoders.3.0.sca.weightj
+locationweights.binj
+offset29804544j
+length1048576p*]€Bencoders.3.1.conv1.biasj
+locationweights.binj
+offset30853120j
+length4096p*i€€Bencoders.3.1.conv1.weightj
+locationweights.binj
+offset30857216j
+length2097152p*]€Bencoders.3.1.conv2.biasj
+locationweights.binj
+offset32954368j
+length4096p*f€Bencoders.3.1.conv2.weightj
+locationweights.binj
+offset32958464j
+length36864p*]€Bencoders.3.1.conv3.biasj
+locationweights.binj
+offset32995328j
+length2048p*i€€Bencoders.3.1.conv3.weightj
+locationweights.binj
+offset32997376j
+length1048576p*]€Bencoders.3.1.conv4.biasj
+locationweights.binj
+offset34045952j
+length4096p*i€€Bencoders.3.1.conv4.weightj
+locationweights.binj
+offset34050048j
+length2097152p*]€Bencoders.3.1.conv5.biasj
+locationweights.binj
+offset36147200j
+length2048p*i€€Bencoders.3.1.conv5.weightj
+locationweights.binj
+offset36149248j
+length1048576p*[€Bencoders.3.1.sca.biasj
+locationweights.binj
+offset37197824j
+length2048p*g€€Bencoders.3.1.sca.weightj
+locationweights.binj
+offset37199872j
+length1048576p*^€Bencoders.3.10.conv1.biasj
+locationweights.binj
+offset38248448j
+length4096p*j€€Bencoders.3.10.conv1.weightj
+locationweights.binj
+offset38252544j
+length2097152p*^€Bencoders.3.10.conv2.biasj
+locationweights.binj
+offset40349696j
+length4096p*g€Bencoders.3.10.conv2.weightj
+locationweights.binj
+offset40353792j
+length36864p*^€Bencoders.3.10.conv3.biasj
+locationweights.binj
+offset40390656j
+length2048p*j€€Bencoders.3.10.conv3.weightj
+locationweights.binj
+offset40392704j
+length1048576p*^€Bencoders.3.10.conv4.biasj
+locationweights.binj
+offset41441280j
+length4096p*j€€Bencoders.3.10.conv4.weightj
+locationweights.binj
+offset41445376j
+length2097152p*^€Bencoders.3.10.conv5.biasj
+locationweights.binj
+offset43542528j
+length2048p*j€€Bencoders.3.10.conv5.weightj
+locationweights.binj
+offset43544576j
+length1048576p*\€Bencoders.3.10.sca.biasj
+locationweights.binj
+offset44593152j
+length2048p*h€€Bencoders.3.10.sca.weightj
+locationweights.binj
+offset44595200j
+length1048576p*^€Bencoders.3.11.conv1.biasj
+locationweights.binj
+offset45643776j
+length4096p*j€€Bencoders.3.11.conv1.weightj
+locationweights.binj
+offset45647872j
+length2097152p*^€Bencoders.3.11.conv2.biasj
+locationweights.binj
+offset47745024j
+length4096p*g€Bencoders.3.11.conv2.weightj
+locationweights.binj
+offset47749120j
+length36864p*^€Bencoders.3.11.conv3.biasj
+locationweights.binj
+offset47785984j
+length2048p*j€€Bencoders.3.11.conv3.weightj
+locationweights.binj
+offset47788032j
+length1048576p*^€Bencoders.3.11.conv4.biasj
+locationweights.binj
+offset48836608j
+length4096p*j€€Bencoders.3.11.conv4.weightj
+locationweights.binj
+offset48840704j
+length2097152p*^€Bencoders.3.11.conv5.biasj
+locationweights.binj
+offset50937856j
+length2048p*j€€Bencoders.3.11.conv5.weightj
+locationweights.binj
+offset50939904j
+length1048576p*\€Bencoders.3.11.sca.biasj
+locationweights.binj
+offset51988480j
+length2048p*h€€Bencoders.3.11.sca.weightj
+locationweights.binj
+offset51990528j
+length1048576p*^€Bencoders.3.12.conv1.biasj
+locationweights.binj
+offset53039104j
+length4096p*j€€Bencoders.3.12.conv1.weightj
+locationweights.binj
+offset53043200j
+length2097152p*^€Bencoders.3.12.conv2.biasj
+locationweights.binj
+offset55140352j
+length4096p*g€Bencoders.3.12.conv2.weightj
+locationweights.binj
+offset55144448j
+length36864p*^€Bencoders.3.12.conv3.biasj
+locationweights.binj
+offset55181312j
+length2048p*j€€Bencoders.3.12.conv3.weightj
+locationweights.binj
+offset55183360j
+length1048576p*^€Bencoders.3.12.conv4.biasj
+locationweights.binj
+offset56231936j
+length4096p*j€€Bencoders.3.12.conv4.weightj
+locationweights.binj
+offset56236032j
+length2097152p*^€Bencoders.3.12.conv5.biasj
+locationweights.binj
+offset58333184j
+length2048p*j€€Bencoders.3.12.conv5.weightj
+locationweights.binj
+offset58335232j
+length1048576p*\€Bencoders.3.12.sca.biasj
+locationweights.binj
+offset59383808j
+length2048p*h€€Bencoders.3.12.sca.weightj
+locationweights.binj
+offset59385856j
+length1048576p*^€Bencoders.3.13.conv1.biasj
+locationweights.binj
+offset60434432j
+length4096p*j€€Bencoders.3.13.conv1.weightj
+locationweights.binj
+offset60438528j
+length2097152p*^€Bencoders.3.13.conv2.biasj
+locationweights.binj
+offset62535680j
+length4096p*g€Bencoders.3.13.conv2.weightj
+locationweights.binj
+offset62539776j
+length36864p*^€Bencoders.3.13.conv3.biasj
+locationweights.binj
+offset62576640j
+length2048p*j€€Bencoders.3.13.conv3.weightj
+locationweights.binj
+offset62578688j
+length1048576p*^€Bencoders.3.13.conv4.biasj
+locationweights.binj
+offset63627264j
+length4096p*j€€Bencoders.3.13.conv4.weightj
+locationweights.binj
+offset63631360j
+length2097152p*^€Bencoders.3.13.conv5.biasj
+locationweights.binj
+offset65728512j
+length2048p*j€€Bencoders.3.13.conv5.weightj
+locationweights.binj
+offset65730560j
+length1048576p*\€Bencoders.3.13.sca.biasj
+locationweights.binj
+offset66779136j
+length2048p*h€€Bencoders.3.13.sca.weightj
+locationweights.binj
+offset66781184j
+length1048576p*^€Bencoders.3.14.conv1.biasj
+locationweights.binj
+offset67829760j
+length4096p*j€€Bencoders.3.14.conv1.weightj
+locationweights.binj
+offset67833856j
+length2097152p*^€Bencoders.3.14.conv2.biasj
+locationweights.binj
+offset69931008j
+length4096p*g€Bencoders.3.14.conv2.weightj
+locationweights.binj
+offset69935104j
+length36864p*^€Bencoders.3.14.conv3.biasj
+locationweights.binj
+offset69971968j
+length2048p*j€€Bencoders.3.14.conv3.weightj
+locationweights.binj
+offset69974016j
+length1048576p*^€Bencoders.3.14.conv4.biasj
+locationweights.binj
+offset71022592j
+length4096p*j€€Bencoders.3.14.conv4.weightj
+locationweights.binj
+offset71026688j
+length2097152p*^€Bencoders.3.14.conv5.biasj
+locationweights.binj
+offset73123840j
+length2048p*j€€Bencoders.3.14.conv5.weightj
+locationweights.binj
+offset73125888j
+length1048576p*\€Bencoders.3.14.sca.biasj
+locationweights.binj
+offset74174464j
+length2048p*h€€Bencoders.3.14.sca.weightj
+locationweights.binj
+offset74176512j
+length1048576p*^€Bencoders.3.15.conv1.biasj
+locationweights.binj
+offset75225088j
+length4096p*j€€Bencoders.3.15.conv1.weightj
+locationweights.binj
+offset75229184j
+length2097152p*^€Bencoders.3.15.conv2.biasj
+locationweights.binj
+offset77326336j
+length4096p*g€Bencoders.3.15.conv2.weightj
+locationweights.binj
+offset77330432j
+length36864p*^€Bencoders.3.15.conv3.biasj
+locationweights.binj
+offset77367296j
+length2048p*j€€Bencoders.3.15.conv3.weightj
+locationweights.binj
+offset77369344j
+length1048576p*^€Bencoders.3.15.conv4.biasj
+locationweights.binj
+offset78417920j
+length4096p*j€€Bencoders.3.15.conv4.weightj
+locationweights.binj
+offset78422016j
+length2097152p*^€Bencoders.3.15.conv5.biasj
+locationweights.binj
+offset80519168j
+length2048p*j€€Bencoders.3.15.conv5.weightj
+locationweights.binj
+offset80521216j
+length1048576p*\€Bencoders.3.15.sca.biasj
+locationweights.binj
+offset81569792j
+length2048p*h€€Bencoders.3.15.sca.weightj
+locationweights.binj
+offset81571840j
+length1048576p*^€Bencoders.3.16.conv1.biasj
+locationweights.binj
+offset82620416j
+length4096p*j€€Bencoders.3.16.conv1.weightj
+locationweights.binj
+offset82624512j
+length2097152p*^€Bencoders.3.16.conv2.biasj
+locationweights.binj
+offset84721664j
+length4096p*g€Bencoders.3.16.conv2.weightj
+locationweights.binj
+offset84725760j
+length36864p*^€Bencoders.3.16.conv3.biasj
+locationweights.binj
+offset84762624j
+length2048p*j€€Bencoders.3.16.conv3.weightj
+locationweights.binj
+offset84764672j
+length1048576p*^€Bencoders.3.16.conv4.biasj
+locationweights.binj
+offset85813248j
+length4096p*j€€Bencoders.3.16.conv4.weightj
+locationweights.binj
+offset85817344j
+length2097152p*^€Bencoders.3.16.conv5.biasj
+locationweights.binj
+offset87914496j
+length2048p*j€€Bencoders.3.16.conv5.weightj
+locationweights.binj
+offset87916544j
+length1048576p*\€Bencoders.3.16.sca.biasj
+locationweights.binj
+offset88965120j
+length2048p*h€€Bencoders.3.16.sca.weightj
+locationweights.binj
+offset88967168j
+length1048576p*^€Bencoders.3.17.conv1.biasj
+locationweights.binj
+offset90015744j
+length4096p*j€€Bencoders.3.17.conv1.weightj
+locationweights.binj
+offset90019840j
+length2097152p*^€Bencoders.3.17.conv2.biasj
+locationweights.binj
+offset92116992j
+length4096p*g€Bencoders.3.17.conv2.weightj
+locationweights.binj
+offset92121088j
+length36864p*^€Bencoders.3.17.conv3.biasj
+locationweights.binj
+offset92157952j
+length2048p*j€€Bencoders.3.17.conv3.weightj
+locationweights.binj
+offset92160000j
+length1048576p*^€Bencoders.3.17.conv4.biasj
+locationweights.binj
+offset93208576j
+length4096p*j€€Bencoders.3.17.conv4.weightj
+locationweights.binj
+offset93212672j
+length2097152p*^€Bencoders.3.17.conv5.biasj
+locationweights.binj
+offset95309824j
+length2048p*j€€Bencoders.3.17.conv5.weightj
+locationweights.binj
+offset95311872j
+length1048576p*\€Bencoders.3.17.sca.biasj
+locationweights.binj
+offset96360448j
+length2048p*h€€Bencoders.3.17.sca.weightj
+locationweights.binj
+offset96362496j
+length1048576p*^€Bencoders.3.18.conv1.biasj
+locationweights.binj
+offset97411072j
+length4096p*j€€Bencoders.3.18.conv1.weightj
+locationweights.binj
+offset97415168j
+length2097152p*^€Bencoders.3.18.conv2.biasj
+locationweights.binj
+offset99512320j
+length4096p*g€Bencoders.3.18.conv2.weightj
+locationweights.binj
+offset99516416j
+length36864p*^€Bencoders.3.18.conv3.biasj
+locationweights.binj
+offset99553280j
+length2048p*j€€Bencoders.3.18.conv3.weightj
+locationweights.binj
+offset99555328j
+length1048576p*_€Bencoders.3.18.conv4.biasj
+locationweights.binj
+offset	100603904j
+length4096p*k€€Bencoders.3.18.conv4.weightj
+locationweights.binj
+offset	100608000j
+length2097152p*_€Bencoders.3.18.conv5.biasj
+locationweights.binj
+offset	102705152j
+length2048p*k€€Bencoders.3.18.conv5.weightj
+locationweights.binj
+offset	102707200j
+length1048576p*]€Bencoders.3.18.sca.biasj
+locationweights.binj
+offset	103755776j
+length2048p*i€€Bencoders.3.18.sca.weightj
+locationweights.binj
+offset	103757824j
+length1048576p*_€Bencoders.3.19.conv1.biasj
+locationweights.binj
+offset	104806400j
+length4096p*k€€Bencoders.3.19.conv1.weightj
+locationweights.binj
+offset	104810496j
+length2097152p*_€Bencoders.3.19.conv2.biasj
+locationweights.binj
+offset	106907648j
+length4096p*h€Bencoders.3.19.conv2.weightj
+locationweights.binj
+offset	106911744j
+length36864p*_€Bencoders.3.19.conv3.biasj
+locationweights.binj
+offset	106948608j
+length2048p*k€€Bencoders.3.19.conv3.weightj
+locationweights.binj
+offset	106950656j
+length1048576p*_€Bencoders.3.19.conv4.biasj
+locationweights.binj
+offset	107999232j
+length4096p*k€€Bencoders.3.19.conv4.weightj
+locationweights.binj
+offset	108003328j
+length2097152p*_€Bencoders.3.19.conv5.biasj
+locationweights.binj
+offset	110100480j
+length2048p*k€€Bencoders.3.19.conv5.weightj
+locationweights.binj
+offset	110102528j
+length1048576p*]€Bencoders.3.19.sca.biasj
+locationweights.binj
+offset	111151104j
+length2048p*i€€Bencoders.3.19.sca.weightj
+locationweights.binj
+offset	111153152j
+length1048576p*^€Bencoders.3.2.conv1.biasj
+locationweights.binj
+offset	112201728j
+length4096p*j€€Bencoders.3.2.conv1.weightj
+locationweights.binj
+offset	112205824j
+length2097152p*^€Bencoders.3.2.conv2.biasj
+locationweights.binj
+offset	114302976j
+length4096p*g€Bencoders.3.2.conv2.weightj
+locationweights.binj
+offset	114307072j
+length36864p*^€Bencoders.3.2.conv3.biasj
+locationweights.binj
+offset	114343936j
+length2048p*j€€Bencoders.3.2.conv3.weightj
+locationweights.binj
+offset	114345984j
+length1048576p*^€Bencoders.3.2.conv4.biasj
+locationweights.binj
+offset	115394560j
+length4096p*j€€Bencoders.3.2.conv4.weightj
+locationweights.binj
+offset	115398656j
+length2097152p*^€Bencoders.3.2.conv5.biasj
+locationweights.binj
+offset	117495808j
+length2048p*j€€Bencoders.3.2.conv5.weightj
+locationweights.binj
+offset	117497856j
+length1048576p*\€Bencoders.3.2.sca.biasj
+locationweights.binj
+offset	118546432j
+length2048p*h€€Bencoders.3.2.sca.weightj
+locationweights.binj
+offset	118548480j
+length1048576p*_€Bencoders.3.20.conv1.biasj
+locationweights.binj
+offset	119597056j
+length4096p*k€€Bencoders.3.20.conv1.weightj
+locationweights.binj
+offset	119601152j
+length2097152p*_€Bencoders.3.20.conv2.biasj
+locationweights.binj
+offset	121698304j
+length4096p*h€Bencoders.3.20.conv2.weightj
+locationweights.binj
+offset	121702400j
+length36864p*_€Bencoders.3.20.conv3.biasj
+locationweights.binj
+offset	121739264j
+length2048p*k€€Bencoders.3.20.conv3.weightj
+locationweights.binj
+offset	121741312j
+length1048576p*_€Bencoders.3.20.conv4.biasj
+locationweights.binj
+offset	122789888j
+length4096p*k€€Bencoders.3.20.conv4.weightj
+locationweights.binj
+offset	122793984j
+length2097152p*_€Bencoders.3.20.conv5.biasj
+locationweights.binj
+offset	124891136j
+length2048p*k€€Bencoders.3.20.conv5.weightj
+locationweights.binj
+offset	124893184j
+length1048576p*]€Bencoders.3.20.sca.biasj
+locationweights.binj
+offset	125941760j
+length2048p*i€€Bencoders.3.20.sca.weightj
+locationweights.binj
+offset	125943808j
+length1048576p*_€Bencoders.3.21.conv1.biasj
+locationweights.binj
+offset	126992384j
+length4096p*k€€Bencoders.3.21.conv1.weightj
+locationweights.binj
+offset	126996480j
+length2097152p*_€Bencoders.3.21.conv2.biasj
+locationweights.binj
+offset	129093632j
+length4096p*h€Bencoders.3.21.conv2.weightj
+locationweights.binj
+offset	129097728j
+length36864p*_€Bencoders.3.21.conv3.biasj
+locationweights.binj
+offset	129134592j
+length2048p*k€€Bencoders.3.21.conv3.weightj
+locationweights.binj
+offset	129136640j
+length1048576p*_€Bencoders.3.21.conv4.biasj
+locationweights.binj
+offset	130185216j
+length4096p*k€€Bencoders.3.21.conv4.weightj
+locationweights.binj
+offset	130189312j
+length2097152p*_€Bencoders.3.21.conv5.biasj
+locationweights.binj
+offset	132286464j
+length2048p*k€€Bencoders.3.21.conv5.weightj
+locationweights.binj
+offset	132288512j
+length1048576p*]€Bencoders.3.21.sca.biasj
+locationweights.binj
+offset	133337088j
+length2048p*i€€Bencoders.3.21.sca.weightj
+locationweights.binj
+offset	133339136j
+length1048576p*_€Bencoders.3.22.conv1.biasj
+locationweights.binj
+offset	134387712j
+length4096p*k€€Bencoders.3.22.conv1.weightj
+locationweights.binj
+offset	134391808j
+length2097152p*_€Bencoders.3.22.conv2.biasj
+locationweights.binj
+offset	136488960j
+length4096p*h€Bencoders.3.22.conv2.weightj
+locationweights.binj
+offset	136493056j
+length36864p*_€Bencoders.3.22.conv3.biasj
+locationweights.binj
+offset	136529920j
+length2048p*k€€Bencoders.3.22.conv3.weightj
+locationweights.binj
+offset	136531968j
+length1048576p*_€Bencoders.3.22.conv4.biasj
+locationweights.binj
+offset	137580544j
+length4096p*k€€Bencoders.3.22.conv4.weightj
+locationweights.binj
+offset	137584640j
+length2097152p*_€Bencoders.3.22.conv5.biasj
+locationweights.binj
+offset	139681792j
+length2048p*k€€Bencoders.3.22.conv5.weightj
+locationweights.binj
+offset	139683840j
+length1048576p*]€Bencoders.3.22.sca.biasj
+locationweights.binj
+offset	140732416j
+length2048p*i€€Bencoders.3.22.sca.weightj
+locationweights.binj
+offset	140734464j
+length1048576p*_€Bencoders.3.23.conv1.biasj
+locationweights.binj
+offset	141783040j
+length4096p*k€€Bencoders.3.23.conv1.weightj
+locationweights.binj
+offset	141787136j
+length2097152p*_€Bencoders.3.23.conv2.biasj
+locationweights.binj
+offset	143884288j
+length4096p*h€Bencoders.3.23.conv2.weightj
+locationweights.binj
+offset	143888384j
+length36864p*_€Bencoders.3.23.conv3.biasj
+locationweights.binj
+offset	143925248j
+length2048p*k€€Bencoders.3.23.conv3.weightj
+locationweights.binj
+offset	143927296j
+length1048576p*_€Bencoders.3.23.conv4.biasj
+locationweights.binj
+offset	144975872j
+length4096p*k€€Bencoders.3.23.conv4.weightj
+locationweights.binj
+offset	144979968j
+length2097152p*_€Bencoders.3.23.conv5.biasj
+locationweights.binj
+offset	147077120j
+length2048p*k€€Bencoders.3.23.conv5.weightj
+locationweights.binj
+offset	147079168j
+length1048576p*]€Bencoders.3.23.sca.biasj
+locationweights.binj
+offset	148127744j
+length2048p*i€€Bencoders.3.23.sca.weightj
+locationweights.binj
+offset	148129792j
+length1048576p*_€Bencoders.3.24.conv1.biasj
+locationweights.binj
+offset	149178368j
+length4096p*k€€Bencoders.3.24.conv1.weightj
+locationweights.binj
+offset	149182464j
+length2097152p*_€Bencoders.3.24.conv2.biasj
+locationweights.binj
+offset	151279616j
+length4096p*h€Bencoders.3.24.conv2.weightj
+locationweights.binj
+offset	151283712j
+length36864p*_€Bencoders.3.24.conv3.biasj
+locationweights.binj
+offset	151320576j
+length2048p*k€€Bencoders.3.24.conv3.weightj
+locationweights.binj
+offset	151322624j
+length1048576p*_€Bencoders.3.24.conv4.biasj
+locationweights.binj
+offset	152371200j
+length4096p*k€€Bencoders.3.24.conv4.weightj
+locationweights.binj
+offset	152375296j
+length2097152p*_€Bencoders.3.24.conv5.biasj
+locationweights.binj
+offset	154472448j
+length2048p*k€€Bencoders.3.24.conv5.weightj
+locationweights.binj
+offset	154474496j
+length1048576p*]€Bencoders.3.24.sca.biasj
+locationweights.binj
+offset	155523072j
+length2048p*i€€Bencoders.3.24.sca.weightj
+locationweights.binj
+offset	155525120j
+length1048576p*_€Bencoders.3.25.conv1.biasj
+locationweights.binj
+offset	156573696j
+length4096p*k€€Bencoders.3.25.conv1.weightj
+locationweights.binj
+offset	156577792j
+length2097152p*_€Bencoders.3.25.conv2.biasj
+locationweights.binj
+offset	158674944j
+length4096p*h€Bencoders.3.25.conv2.weightj
+locationweights.binj
+offset	158679040j
+length36864p*_€Bencoders.3.25.conv3.biasj
+locationweights.binj
+offset	158715904j
+length2048p*k€€Bencoders.3.25.conv3.weightj
+locationweights.binj
+offset	158717952j
+length1048576p*_€Bencoders.3.25.conv4.biasj
+locationweights.binj
+offset	159766528j
+length4096p*k€€Bencoders.3.25.conv4.weightj
+locationweights.binj
+offset	159770624j
+length2097152p*_€Bencoders.3.25.conv5.biasj
+locationweights.binj
+offset	161867776j
+length2048p*k€€Bencoders.3.25.conv5.weightj
+locationweights.binj
+offset	161869824j
+length1048576p*]€Bencoders.3.25.sca.biasj
+locationweights.binj
+offset	162918400j
+length2048p*i€€Bencoders.3.25.sca.weightj
+locationweights.binj
+offset	162920448j
+length1048576p*_€Bencoders.3.26.conv1.biasj
+locationweights.binj
+offset	163969024j
+length4096p*k€€Bencoders.3.26.conv1.weightj
+locationweights.binj
+offset	163973120j
+length2097152p*_€Bencoders.3.26.conv2.biasj
+locationweights.binj
+offset	166070272j
+length4096p*h€Bencoders.3.26.conv2.weightj
+locationweights.binj
+offset	166074368j
+length36864p*_€Bencoders.3.26.conv3.biasj
+locationweights.binj
+offset	166111232j
+length2048p*k€€Bencoders.3.26.conv3.weightj
+locationweights.binj
+offset	166113280j
+length1048576p*_€Bencoders.3.26.conv4.biasj
+locationweights.binj
+offset	167161856j
+length4096p*k€€Bencoders.3.26.conv4.weightj
+locationweights.binj
+offset	167165952j
+length2097152p*_€Bencoders.3.26.conv5.biasj
+locationweights.binj
+offset	169263104j
+length2048p*k€€Bencoders.3.26.conv5.weightj
+locationweights.binj
+offset	169265152j
+length1048576p*]€Bencoders.3.26.sca.biasj
+locationweights.binj
+offset	170313728j
+length2048p*i€€Bencoders.3.26.sca.weightj
+locationweights.binj
+offset	170315776j
+length1048576p*_€Bencoders.3.27.conv1.biasj
+locationweights.binj
+offset	171364352j
+length4096p*k€€Bencoders.3.27.conv1.weightj
+locationweights.binj
+offset	171368448j
+length2097152p*_€Bencoders.3.27.conv2.biasj
+locationweights.binj
+offset	173465600j
+length4096p*h€Bencoders.3.27.conv2.weightj
+locationweights.binj
+offset	173469696j
+length36864p*_€Bencoders.3.27.conv3.biasj
+locationweights.binj
+offset	173506560j
+length2048p*k€€Bencoders.3.27.conv3.weightj
+locationweights.binj
+offset	173508608j
+length1048576p*_€Bencoders.3.27.conv4.biasj
+locationweights.binj
+offset	174557184j
+length4096p*k€€Bencoders.3.27.conv4.weightj
+locationweights.binj
+offset	174561280j
+length2097152p*_€Bencoders.3.27.conv5.biasj
+locationweights.binj
+offset	176658432j
+length2048p*k€€Bencoders.3.27.conv5.weightj
+locationweights.binj
+offset	176660480j
+length1048576p*]€Bencoders.3.27.sca.biasj
+locationweights.binj
+offset	177709056j
+length2048p*i€€Bencoders.3.27.sca.weightj
+locationweights.binj
+offset	177711104j
+length1048576p*^€Bencoders.3.3.conv1.biasj
+locationweights.binj
+offset	178759680j
+length4096p*j€€Bencoders.3.3.conv1.weightj
+locationweights.binj
+offset	178763776j
+length2097152p*^€Bencoders.3.3.conv2.biasj
+locationweights.binj
+offset	180860928j
+length4096p*g€Bencoders.3.3.conv2.weightj
+locationweights.binj
+offset	180865024j
+length36864p*^€Bencoders.3.3.conv3.biasj
+locationweights.binj
+offset	180901888j
+length2048p*j€€Bencoders.3.3.conv3.weightj
+locationweights.binj
+offset	180903936j
+length1048576p*^€Bencoders.3.3.conv4.biasj
+locationweights.binj
+offset	181952512j
+length4096p*j€€Bencoders.3.3.conv4.weightj
+locationweights.binj
+offset	181956608j
+length2097152p*^€Bencoders.3.3.conv5.biasj
+locationweights.binj
+offset	184053760j
+length2048p*j€€Bencoders.3.3.conv5.weightj
+locationweights.binj
+offset	184055808j
+length1048576p*\€Bencoders.3.3.sca.biasj
+locationweights.binj
+offset	185104384j
+length2048p*h€€Bencoders.3.3.sca.weightj
+locationweights.binj
+offset	185106432j
+length1048576p*^€Bencoders.3.4.conv1.biasj
+locationweights.binj
+offset	186155008j
+length4096p*j€€Bencoders.3.4.conv1.weightj
+locationweights.binj
+offset	186159104j
+length2097152p*^€Bencoders.3.4.conv2.biasj
+locationweights.binj
+offset	188256256j
+length4096p*g€Bencoders.3.4.conv2.weightj
+locationweights.binj
+offset	188260352j
+length36864p*^€Bencoders.3.4.conv3.biasj
+locationweights.binj
+offset	188297216j
+length2048p*j€€Bencoders.3.4.conv3.weightj
+locationweights.binj
+offset	188299264j
+length1048576p*^€Bencoders.3.4.conv4.biasj
+locationweights.binj
+offset	189347840j
+length4096p*j€€Bencoders.3.4.conv4.weightj
+locationweights.binj
+offset	189351936j
+length2097152p*^€Bencoders.3.4.conv5.biasj
+locationweights.binj
+offset	191449088j
+length2048p*j€€Bencoders.3.4.conv5.weightj
+locationweights.binj
+offset	191451136j
+length1048576p*\€Bencoders.3.4.sca.biasj
+locationweights.binj
+offset	192499712j
+length2048p*h€€Bencoders.3.4.sca.weightj
+locationweights.binj
+offset	192501760j
+length1048576p*^€Bencoders.3.5.conv1.biasj
+locationweights.binj
+offset	193550336j
+length4096p*j€€Bencoders.3.5.conv1.weightj
+locationweights.binj
+offset	193554432j
+length2097152p*^€Bencoders.3.5.conv2.biasj
+locationweights.binj
+offset	195651584j
+length4096p*g€Bencoders.3.5.conv2.weightj
+locationweights.binj
+offset	195655680j
+length36864p*^€Bencoders.3.5.conv3.biasj
+locationweights.binj
+offset	195692544j
+length2048p*j€€Bencoders.3.5.conv3.weightj
+locationweights.binj
+offset	195694592j
+length1048576p*^€Bencoders.3.5.conv4.biasj
+locationweights.binj
+offset	196743168j
+length4096p*j€€Bencoders.3.5.conv4.weightj
+locationweights.binj
+offset	196747264j
+length2097152p*^€Bencoders.3.5.conv5.biasj
+locationweights.binj
+offset	198844416j
+length2048p*j€€Bencoders.3.5.conv5.weightj
+locationweights.binj
+offset	198846464j
+length1048576p*\€Bencoders.3.5.sca.biasj
+locationweights.binj
+offset	199895040j
+length2048p*h€€Bencoders.3.5.sca.weightj
+locationweights.binj
+offset	199897088j
+length1048576p*^€Bencoders.3.6.conv1.biasj
+locationweights.binj
+offset	200945664j
+length4096p*j€€Bencoders.3.6.conv1.weightj
+locationweights.binj
+offset	200949760j
+length2097152p*^€Bencoders.3.6.conv2.biasj
+locationweights.binj
+offset	203046912j
+length4096p*g€Bencoders.3.6.conv2.weightj
+locationweights.binj
+offset	203051008j
+length36864p*^€Bencoders.3.6.conv3.biasj
+locationweights.binj
+offset	203087872j
+length2048p*j€€Bencoders.3.6.conv3.weightj
+locationweights.binj
+offset	203089920j
+length1048576p*^€Bencoders.3.6.conv4.biasj
+locationweights.binj
+offset	204138496j
+length4096p*j€€Bencoders.3.6.conv4.weightj
+locationweights.binj
+offset	204142592j
+length2097152p*^€Bencoders.3.6.conv5.biasj
+locationweights.binj
+offset	206239744j
+length2048p*j€€Bencoders.3.6.conv5.weightj
+locationweights.binj
+offset	206241792j
+length1048576p*\€Bencoders.3.6.sca.biasj
+locationweights.binj
+offset	207290368j
+length2048p*h€€Bencoders.3.6.sca.weightj
+locationweights.binj
+offset	207292416j
+length1048576p*^€Bencoders.3.7.conv1.biasj
+locationweights.binj
+offset	208340992j
+length4096p*j€€Bencoders.3.7.conv1.weightj
+locationweights.binj
+offset	208345088j
+length2097152p*^€Bencoders.3.7.conv2.biasj
+locationweights.binj
+offset	210442240j
+length4096p*g€Bencoders.3.7.conv2.weightj
+locationweights.binj
+offset	210446336j
+length36864p*^€Bencoders.3.7.conv3.biasj
+locationweights.binj
+offset	210483200j
+length2048p*j€€Bencoders.3.7.conv3.weightj
+locationweights.binj
+offset	210485248j
+length1048576p*^€Bencoders.3.7.conv4.biasj
+locationweights.binj
+offset	211533824j
+length4096p*j€€Bencoders.3.7.conv4.weightj
+locationweights.binj
+offset	211537920j
+length2097152p*^€Bencoders.3.7.conv5.biasj
+locationweights.binj
+offset	213635072j
+length2048p*j€€Bencoders.3.7.conv5.weightj
+locationweights.binj
+offset	213637120j
+length1048576p*\€Bencoders.3.7.sca.biasj
+locationweights.binj
+offset	214685696j
+length2048p*h€€Bencoders.3.7.sca.weightj
+locationweights.binj
+offset	214687744j
+length1048576p*^€Bencoders.3.8.conv1.biasj
+locationweights.binj
+offset	215736320j
+length4096p*j€€Bencoders.3.8.conv1.weightj
+locationweights.binj
+offset	215740416j
+length2097152p*^€Bencoders.3.8.conv2.biasj
+locationweights.binj
+offset	217837568j
+length4096p*g€Bencoders.3.8.conv2.weightj
+locationweights.binj
+offset	217841664j
+length36864p*^€Bencoders.3.8.conv3.biasj
+locationweights.binj
+offset	217878528j
+length2048p*j€€Bencoders.3.8.conv3.weightj
+locationweights.binj
+offset	217880576j
+length1048576p*^€Bencoders.3.8.conv4.biasj
+locationweights.binj
+offset	218929152j
+length4096p*j€€Bencoders.3.8.conv4.weightj
+locationweights.binj
+offset	218933248j
+length2097152p*^€Bencoders.3.8.conv5.biasj
+locationweights.binj
+offset	221030400j
+length2048p*j€€Bencoders.3.8.conv5.weightj
+locationweights.binj
+offset	221032448j
+length1048576p*\€Bencoders.3.8.sca.biasj
+locationweights.binj
+offset	222081024j
+length2048p*h€€Bencoders.3.8.sca.weightj
+locationweights.binj
+offset	222083072j
+length1048576p*^€Bencoders.3.9.conv1.biasj
+locationweights.binj
+offset	223131648j
+length4096p*j€€Bencoders.3.9.conv1.weightj
+locationweights.binj
+offset	223135744j
+length2097152p*^€Bencoders.3.9.conv2.biasj
+locationweights.binj
+offset	225232896j
+length4096p*g€Bencoders.3.9.conv2.weightj
+locationweights.binj
+offset	225236992j
+length36864p*^€Bencoders.3.9.conv3.biasj
+locationweights.binj
+offset	225273856j
+length2048p*j€€Bencoders.3.9.conv3.weightj
+locationweights.binj
+offset	225275904j
+length1048576p*^€Bencoders.3.9.conv4.biasj
+locationweights.binj
+offset	226324480j
+length4096p*j€€Bencoders.3.9.conv4.weightj
+locationweights.binj
+offset	226328576j
+length2097152p*^€Bencoders.3.9.conv5.biasj
+locationweights.binj
+offset	228425728j
+length2048p*j€€Bencoders.3.9.conv5.weightj
+locationweights.binj
+offset	228427776j
+length1048576p*\€Bencoders.3.9.sca.biasj
+locationweights.binj
+offset	229476352j
+length2048p*h€€Bencoders.3.9.sca.weightj
+locationweights.binj
+offset	229478400j
+length1048576p*OBending.biasj
+locationweights.binj
+offset	230526976j
+length12p*Y@Bending.weightj
+locationweights.binj
+offset	230526988j
+length6912p*O@B
+intro.biasj
+locationweights.binj
+offset	230533900j
+length256p*X@Bintro.weightj
+locationweights.binj
+offset	230534156j
+length6912p*_€Bmiddle_blks.0.conv1.biasj
+locationweights.binj
+offset	230541068j
+length8192p*k€€Bmiddle_blks.0.conv1.weightj
+locationweights.binj
+offset	230549260j
+length8388608p*_€Bmiddle_blks.0.conv2.biasj
+locationweights.binj
+offset	238937868j
+length8192p*h€Bmiddle_blks.0.conv2.weightj
+locationweights.binj
+offset	238946060j
+length73728p*_€Bmiddle_blks.0.conv3.biasj
+locationweights.binj
+offset	239019788j
+length4096p*k€€Bmiddle_blks.0.conv3.weightj
+locationweights.binj
+offset	239023884j
+length4194304p*_€Bmiddle_blks.0.conv4.biasj
+locationweights.binj
+offset	243218188j
+length8192p*k€€Bmiddle_blks.0.conv4.weightj
+locationweights.binj
+offset	243226380j
+length8388608p*_€Bmiddle_blks.0.conv5.biasj
+locationweights.binj
+offset	251614988j
+length4096p*k€€Bmiddle_blks.0.conv5.weightj
+locationweights.binj
+offset	251619084j
+length4194304p*]€Bmiddle_blks.0.sca.biasj
+locationweights.binj
+offset	255813388j
+length4096p*i€€Bmiddle_blks.0.sca.weightj
+locationweights.binj
+offset	255817484j
+length4194304p*_€€Bups.0.0.weightj
+locationweights.binj
+offset	260011788j
+length8388608p*_€€Bups.1.0.weightj
+locationweights.binj
+offset	268400396j
+length2097152p*^€€Bups.2.0.weightj
+locationweights.binj
+offset	270497548j
+length524288p*^€€Bups.3.0.weightj
+locationweights.binj
+offset	271021836j
+length131072p*BepsJ½7†5*Baxis1J       *Baxis2J       *Baxis3J       Z!
+input
+
+
+
+h
+wb"
+output
+
+
+
+h
+wB
+ 

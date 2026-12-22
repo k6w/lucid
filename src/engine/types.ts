@@ -4,7 +4,16 @@
  */
 
 export type BlurKind = 'motion' | 'gaussian';
-export type Method = 'wiener' | 'rl' | 'tikhonov';
+/** 'neural' handles any motion blur and ignores the kernel; the others invert the one kernel they are given. */
+export type Method = 'neural' | 'wiener' | 'rl' | 'tikhonov';
+export type ClassicMethod = Exclude<Method, 'neural'>;
+
+/**
+ * Working scales for the neural engine. The network undoes smears up to roughly 30 px, so longer
+ * ones are restored on a reduced copy. 0 means "measure and choose".
+ */
+export const NEURAL_SCALES = [1, 0.7, 0.5, 0.35] as const;
+export const AUTO_SCALE = 0;
 
 /** The blur model. `size` is the motion length in px, or sigma in px for gaussian. `angle` in degrees, counter-clockwise, -90..90. */
 export interface Kernel {
@@ -15,7 +24,9 @@ export interface Kernel {
 
 export interface DeblurParams extends Kernel {
   method: Method;
-  /** Wiener K / Tikhonov lambda. Ignored by Richardson-Lucy. */
+  /** Neural only: one of NEURAL_SCALES, or AUTO_SCALE. */
+  scale: number;
+  /** Wiener K / Tikhonov lambda. Ignored by the other methods. */
   strength: number;
   /** Richardson-Lucy iterations. */
   iterations: number;
@@ -26,6 +37,23 @@ export interface DeblurParams extends Kernel {
 export interface Estimate extends Kernel {
   /** 0..1, how strongly the image supports this kernel. */
   confidence: number;
+}
+
+export type Backend = 'webgpu' | 'wasm';
+
+/** What the neural engine actually did, for the readout and the case report. */
+export interface NeuralInfo {
+  /** Working scale used, relative to the original pixels. */
+  scale: number;
+  backend: Backend;
+  /** Identifies the weights: name and the first 12 hex digits of their hash. */
+  model: string;
+}
+
+/** Long steps before any pixels are computed. `fraction` is 0..1 within the phase. */
+export interface EnginePhase {
+  phase: 'download' | 'prepare' | 'measure' | 'restore';
+  fraction: number;
 }
 
 /** Integer pixel rectangle in image coordinates. */
@@ -51,6 +79,10 @@ export interface DeblurOptions {
   signal?: AbortSignal;
   /** Called with 0..1 as work proceeds. */
   onProgress?: (fraction: number) => void;
+  /** Neural only: which step is running. */
+  onPhase?: (phase: EnginePhase) => void;
+  /** Neural only: called once, before the result resolves. */
+  onInfo?: (info: NeuralInfo) => void;
 }
 
 export interface EstimateOptions {
@@ -74,7 +106,8 @@ export const DEFAULT_PARAMS: DeblurParams = {
   kind: 'motion',
   size: 15,
   angle: 0,
-  method: 'wiener',
+  method: 'neural',
+  scale: AUTO_SCALE,
   strength: 0.01,
   iterations: 30,
   sharpen: 0,

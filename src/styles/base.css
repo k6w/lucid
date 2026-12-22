@@ -1,6 +1,6 @@
 /* Reset and base elements. */
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-behavior:smooth}
 body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
@@ -8,6 +8,6 @@ button{background:none;border:0;cursor:pointer}
 img{display:block;max-width:100%}
 [hidden]{display:none!important}
 ::selection{background:var(--accent);color:#fff}
-.mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.mono{font-size:13px;font-weight:500}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{transition:none!important;animation:none!important}}

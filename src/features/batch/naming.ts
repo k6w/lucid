@@ -1,5 +1,12 @@
 /** Output file names and the manifest written into the zip. Pure. */
-import type { DeblurParams, Rect } from '../../engine/types';
+import type { DeblurParams, NeuralInfo, Rect } from '../../engine/types';
+import { METHOD_LABEL, SCALE_LABEL } from '../../app/state';
+
+/** Settings as written to the manifest. The neural engine has no kernel, strength or iteration count. */
+export type ManifestSettings = DeblurParams | Pick<DeblurParams, 'method' | 'scale' | 'sharpen'>;
+
+export const manifestSettings = (p: DeblurParams): ManifestSettings =>
+  p.method === 'neural' ? { method: p.method, scale: p.scale, sharpen: p.sharpen } : { ...p };
 
 /** Removes the extension and characters that are unsafe in zip entries or on Windows. */
 export function baseName(name: string): string {
@@ -41,7 +48,9 @@ export interface ManifestEntry {
   /** Region actually processed, clamped to this image, or null for the whole frame. */
   region: Rect | null;
   /** Settings this file was rendered with (a queue can span runs with different settings). */
-  settings: DeblurParams;
+  settings: ManifestSettings;
+  /** How the neural engine ran on this file; absent for the classical solvers. */
+  neural?: NeuralInfo;
   ms: number;
 }
 
@@ -49,7 +58,7 @@ export interface Manifest {
   app: 'Lucid';
   createdAt: string;
   /** Studio settings when the archive was made; each file also lists its own. */
-  settings: DeblurParams;
+  settings: ManifestSettings;
   region: Rect | null;
   files: ManifestEntry[];
   failed: { source: string; error: string }[];
@@ -62,7 +71,7 @@ export function buildManifest(
   failed: { source: string; error: string }[] = [],
   createdAt = new Date(),
 ): Manifest {
-  return { app: 'Lucid', createdAt: createdAt.toISOString(), settings: { ...settings }, region: region && { ...region }, files, failed };
+  return { app: 'Lucid', createdAt: createdAt.toISOString(), settings: manifestSettings(settings), region: region && { ...region }, files, failed };
 }
 
 /** Intersects a studio region with an image. Null region means the whole frame; returns 'outside' when they don't overlap. */
@@ -74,13 +83,15 @@ export function clampRegion(region: Rect | null, width: number, height: number):
   return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
 }
 
-const METHOD: Record<DeblurParams['method'], string> = { wiener: 'Wiener', rl: 'Richardson–Lucy', tikhonov: 'Tikhonov' };
-
 /** One line describing what a batch will apply. */
 export function settingsSummary(p: DeblurParams, region: Rect | null): string {
-  const kernel = p.kind === 'motion' ? `Motion ${fmt(p.size)} px at ${fmt(p.angle)}°` : `Gaussian σ ${fmt(p.size)} px`;
-  const solver = p.method === 'rl' ? `${METHOD.rl}, ${p.iterations} iterations` : `${METHOD[p.method]} ${fmt(p.strength)}`;
-  const parts = [kernel, solver];
+  const parts: string[] = [];
+  if (p.method === 'neural') {
+    parts.push(METHOD_LABEL.neural, `${SCALE_LABEL[p.scale] ?? 'Auto'} blur length`);
+  } else {
+    parts.push(p.kind === 'motion' ? `Motion ${fmt(p.size)} px at ${fmt(p.angle)}°` : `Gaussian σ ${fmt(p.size)} px`);
+    parts.push(p.method === 'rl' ? `${METHOD_LABEL.rl}, ${p.iterations} iterations` : `${METHOD_LABEL[p.method]} ${fmt(p.strength)}`);
+  }
   if (p.sharpen > 0) parts.push(`sharpen ${fmt(p.sharpen)}%`);
   parts.push(region ? `region ${region.width} × ${region.height} at ${region.x}, ${region.y}` : 'whole frame');
   return parts.join(', ');

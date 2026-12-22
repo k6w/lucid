@@ -6,6 +6,7 @@
  */
 import { estimateBlur } from '../engine/estimate';
 import { blurImage, deblurImage } from '../engine/pipeline';
+import type { DeblurOptions, DeblurParams, RgbaImage } from '../engine/types';
 import type { Port, Request, Response } from './protocol';
 
 const YIELD_MS = 15;
@@ -28,7 +29,10 @@ interface Job {
   ac: AbortController;
 }
 
-export function serveEngine(port: Port): void {
+/** The neural engine, supplied by its own worker so the classical one stays small. */
+export type Restore = (image: RgbaImage, params: DeblurParams, options: DeblurOptions, base: string, pause: () => Promise<void>) => Promise<RgbaImage>;
+
+export function serveEngine(port: Port, restore?: Restore): void {
   const queue: Job[] = [];
   let running: Job | null = null;
   const send = (msg: Response, transfer: Transferable[] = []) => port.postMessage(msg, transfer);
@@ -46,12 +50,17 @@ export function serveEngine(port: Port): void {
     const signal = ac.signal;
     try {
       if (req.op === 'deblur') {
-        const image = await deblurImage(
-          req.image,
-          req.params,
-          { ...req.options, signal, onProgress: (fraction) => send({ id: req.id, type: 'progress', fraction }) },
-          { pause, channels: req.channels },
-        );
+        const options: DeblurOptions = {
+          ...req.options,
+          signal,
+          onProgress: (fraction) => send({ id: req.id, type: 'progress', fraction }),
+          onPhase: (phase) => send({ id: req.id, type: 'phase', phase }),
+          onInfo: (info) => send({ id: req.id, type: 'info', info }),
+        };
+        const image =
+          restore && req.params.method === 'neural'
+            ? await restore(req.image, req.params, options, req.base ?? '', pause)
+            : await deblurImage(req.image, req.params, options, { pause, channels: req.channels });
         send({ id: req.id, type: 'image', image }, [image.data.buffer as ArrayBuffer]);
       } else if (req.op === 'blur') {
         const image = blurImage(req.image, req.kernel, req.noise, 0, signal);

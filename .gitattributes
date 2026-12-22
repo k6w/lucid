@@ -3,3 +3,4 @@
 *.png binary
 *.woff2 binary
 *.bin binary
+*.onnx binary

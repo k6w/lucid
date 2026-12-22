@@ -36,7 +36,7 @@ function planFor(H: number, W: number): RealFFT2D {
 let downscaled: { key: string; src: RgbaImage } | null = null;
 
 /** 64-bit (two 32-bit lanes) multiplicative hash of the pixel bytes. */
-function fingerprint(data: Uint8ClampedArray): string {
+export function fingerprint(data: Uint8ClampedArray): string {
   const words = data.byteOffset % 4 === 0 ? new Uint32Array(data.buffer, data.byteOffset, data.byteLength >> 2) : new Uint32Array(data.slice().buffer);
   let a = 0x811c9dc5;
   let b = 0x9e3779b9;
@@ -132,6 +132,7 @@ export async function deblurImage(
 ): Promise<RgbaImage> {
   const { signal, onProgress } = options;
   throwIfAborted(signal);
+  if (params.method === 'neural') throw new Error('The neural engine needs Web Workers, which this browser does not offer');
   const channels = [...(hooks.channels ?? [0, 1, 2])];
   const iters = Math.max(0, Math.round(params.iterations));
   const perChannel = params.method === 'rl' ? Math.max(1, iters) : 1;

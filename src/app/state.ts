@@ -1,4 +1,4 @@
-import { DEFAULT_PARAMS, type DeblurParams, type Method, type Rect, type RgbaImage } from '../engine/types';
+import { AUTO_SCALE, DEFAULT_PARAMS, NEURAL_SCALES, type NeuralInfo, type DeblurParams, type Method, type Rect, type RgbaImage } from '../engine/types';
 import type { LoadedImage, RenderRecord } from './context';
 
 export type ViewMode = 'split' | 'orig' | 'result';
@@ -11,6 +11,7 @@ export interface ShownResult {
   preview: boolean;
   /** Set when the result is a filmstrip entry. */
   recordId: string | null;
+  neural?: NeuralInfo;
 }
 
 export interface StudioState {
@@ -44,6 +45,8 @@ export interface RenderJob {
 
 export const HISTORY_LIMIT = 24;
 export const PREVIEW_MAX_SIDE = 640;
+/** Longest side of a neural preview: a few seconds on a GPU, and enough pixels to read text. */
+export const NEURAL_PREVIEW_MAX_SIDE = 1280;
 export const PREVIEW_DEBOUNCE_MS = 260;
 export const TEST_BENCH_NOISE = 0.002;
 
@@ -119,16 +122,19 @@ export function formatRemaining(ms: number): string {
   return `about ${Math.round(s / 60)} min left`;
 }
 
-export type SampleName = 'police' | 'sign' | 'cafe';
+export type SampleName = 'street' | 'menu' | 'police';
 
-/** Settings that recover each bundled sample. */
+/**
+ * Settings for each bundled sample. The street and menu photographs have real blur; the police car
+ * was blurred with a known kernel, which is included so the classical solvers can be tried on it.
+ */
 export const SAMPLES: Record<SampleName, Partial<DeblurParams>> = {
-  police: { kind: 'motion', size: 26, angle: 4, method: 'rl', iterations: 60 },
-  sign: { kind: 'gaussian', size: 4, angle: 0, method: 'rl', iterations: 80 },
-  cafe: { kind: 'motion', size: 16, angle: 40, method: 'rl', iterations: 60 },
+  street: { method: 'neural', scale: AUTO_SCALE },
+  menu: { method: 'neural', scale: AUTO_SCALE },
+  police: { method: 'neural', scale: AUTO_SCALE, kind: 'motion', size: 26, angle: 4, iterations: 60 },
 };
 
-export const isSampleName = (v: string | undefined): v is SampleName => v === 'police' || v === 'sign' || v === 'cafe';
+export const isSampleName = (v: string | undefined): v is SampleName => v !== undefined && Object.hasOwn(SAMPLES, v);
 
 export const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
@@ -152,6 +158,7 @@ export function normaliseParams(p: DeblurParams): DeblurParams {
     ...p,
     size: Math.round(clamp(p.size, LIMITS.size[0], LIMITS.size[1]) * 2) / 2,
     angle: Math.round(clamp(p.angle, LIMITS.angle[0], LIMITS.angle[1])),
+    scale: isScale(p.scale) ? p.scale : AUTO_SCALE,
     iterations: Math.round(clamp(p.iterations, LIMITS.iterations[0], LIMITS.iterations[1])),
     sharpen: clamp(p.sharpen, LIMITS.sharpen[0], LIMITS.sharpen[1]),
   };
@@ -161,10 +168,17 @@ export function normaliseParams(p: DeblurParams): DeblurParams {
 export const touchesKernel = (patch: Partial<DeblurParams>): boolean =>
   'kind' in patch || 'size' in patch || 'angle' in patch;
 
-export const METHOD_LABEL: Record<Method, string> = { wiener: 'Wiener', rl: 'Richardson–Lucy', tikhonov: 'Tikhonov' };
+export const METHOD_LABEL: Record<Method, string> = { neural: 'Neural', wiener: 'Wiener', rl: 'Richardson–Lucy', tikhonov: 'Tikhonov' };
+
+/** True for a value the neural engine accepts as its working scale. */
+export const isScale = (v: number): boolean => v === AUTO_SCALE || (NEURAL_SCALES as readonly number[]).includes(v);
+
+/** Labels for the blur-length choice; longer smears are restored at a smaller scale. */
+export const SCALE_LABEL: Record<string, string> = { 0: 'Auto', 1: 'Short', 0.7: 'Medium', 0.5: 'Long', 0.35: 'Very long' };
 
 /** "26px 4°" for motion, "σ 4px" for focus blur. */
-export const kernelDetail = (p: DeblurParams): string =>
+export const kernelDetail = (p: DeblurParams, neural?: NeuralInfo): string =>
+  p.method === 'neural' ? `${SCALE_LABEL[neural?.scale ?? p.scale] ?? 'Auto'} blur` :
   p.kind === 'motion' ? `${p.size}px ${p.angle}°` : `σ ${p.size}px`;
 
 export const formatMs = (ms: number): string => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);

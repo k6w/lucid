@@ -15,9 +15,9 @@ import { createMoreMenu } from './ui/more-menu';
 import { createShortcutSheet } from './ui/shortcut-sheet';
 import { registerServiceWorker } from './pwa/register';
 import { createControls, bindSegment, setSegment } from './ui/controls';
-import { byId } from './ui/dom';
+import { all, byId } from './ui/dom';
 import { createFilmstrip } from './ui/filmstrip';
-import { mountHeroCompare } from './ui/hero-compare';
+import { mountHeroCompare, mountTileCompare } from './ui/hero-compare';
 import { decodeImage, downloadBlob, encodePng } from './ui/image-io';
 import { bindImageLoading, fetchSample } from './ui/image-loading';
 import { isStudio, startRouter, type Route } from './ui/router';
@@ -31,10 +31,13 @@ import type { ViewMode } from './app/state';
 
 const engine = createEngine();
 const toast = createToast(byId('toast'));
-const hState = byId('hState');
+const hState = byId('hState'), hud = byId('hud');
 const setStatus = (text: string, working = false) => {
   hState.textContent = text;
   hState.classList.toggle('on', working);
+  // The readout doubles as a progress bar.
+  const pct = working && /(\d+)%/.exec(text)?.[1];
+  hud.style.setProperty('--f', pct ? `${pct}%` : '0%');
 };
 
 const session = createSession({ engine, decode: decodeImage, encode: encodePng, toast, status: setStatus });
@@ -57,7 +60,7 @@ function onRoute(route: Route) {
   document.body.classList.toggle('in-studio', st);
   topCta.textContent = st ? 'Back to site' : 'Open studio';
   topCta.href = st ? '#/' : '#/studio';
-  topCta.className = st ? 'sb' : 'b solid s';
+  topCta.className = st ? 'sb flat' : 'b';
   if (st) requestAnimationFrame(viewer.fit);
   else if (route.anchor) document.getElementById(route.anchor)?.scrollIntoView();
   else scrollTo(0, 0);
@@ -149,7 +152,7 @@ const filmstrip = createFilmstrip(byId('film'), {
   onSelect: (r) => session.selectRecord(r.id),
   onReuse: (r) => void session.reuseRecord(r.id),
 });
-const empty = byId('empty'), hud = byId('hud'), hDim = byId('hDim'), opening = byId('opening');
+const empty = byId('empty'), hDim = byId('hDim'), opening = byId('opening');
 const pick = byId('pick', HTMLButtonElement), stage = byId('stage');
 let originalUrl: string | null = null;
 
@@ -159,12 +162,15 @@ function renderState(s: Readonly<StudioState>, changed: ReadonlySet<keyof Studio
     originalUrl = URL.createObjectURL(s.image.file);
     viewer.open(originalUrl, s.image.pixels.width, s.image.pixels.height);
     empty.hidden = true;
+    studio.classList.remove('blank');
     hud.hidden = false;
     hDim.textContent = `${s.image.pixels.width} × ${s.image.pixels.height}`;
   }
   if (changed.has('image') || changed.has('shown')) {
     // With nothing rendered there is nothing to compare, so the divider goes.
+    const first = !!s.shown && stage.classList.contains('bare');
     stage.classList.toggle('bare', !s.shown);
+    if (first && s.mode === 'split') viewer.reveal();
     const shown = s.shown?.image ?? s.image?.pixels;
     if (shown) viewer.setResult(shown);
   }
@@ -197,7 +203,8 @@ session.store.subscribe(renderState);
 const initial = session.store.get();
 renderState(initial, new Set(Object.keys(initial) as (keyof StudioState)[]));
 
-mountHeroCompare(byId('heroCmp'));
+mountHeroCompare(byId('hero'), byId('heroCmp'), byId('headline'));
+all('.tile').forEach((el) => mountTileCompare(el));
 startRouter(onRoute);
 
 /* ── features ── */

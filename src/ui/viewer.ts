@@ -12,6 +12,8 @@ export interface Viewer {
   open(url: string, width: number, height: number): void;
   /** Draws the result layer; a smaller image is stretched over the original. */
   setResult(image: RgbaImage): void;
+  /** Sweeps the divider in from the right, uncovering a first result. */
+  reveal(): void;
   setMode(mode: ViewMode): void;
   fit(): void;
   actualSize(): void;
@@ -76,6 +78,20 @@ export function createViewer(active: () => boolean): Viewer {
     stage.style.setProperty('--p', `${pct}%`);
     divider.setAttribute('aria-valuenow', String(Math.round(pct)));
     divider.setAttribute('aria-valuetext', `${Math.round(pct)}% original, ${100 - Math.round(pct)}% result`);
+  };
+
+  let sweep = 0;
+  const reveal = () => {
+    cancelAnimationFrame(sweep);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setDivider(50);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - t0) / 1100));
+      setDivider(100 - 50 * (1 - (1 - k) ** 4));
+      if (k < 1) sweep = requestAnimationFrame(step);
+    };
+    setDivider(100);
+    sweep = requestAnimationFrame(step);
   };
 
   view.addEventListener('wheel', (e) => {
@@ -155,6 +171,7 @@ export function createViewer(active: () => boolean): Viewer {
   divider.setAttribute('aria-valuemax', '100');
   divider.addEventListener('pointerdown', (e) => {
     dragDivider = true;
+    cancelAnimationFrame(sweep);
     divider.setPointerCapture(e.pointerId);
     e.stopPropagation();
   });
@@ -166,6 +183,7 @@ export function createViewer(active: () => boolean): Viewer {
   divider.addEventListener('pointerup', () => (dragDivider = false));
   divider.addEventListener('pointercancel', () => (dragDivider = false));
   divider.addEventListener('keydown', (e) => {
+    cancelAnimationFrame(sweep);
     const step = e.shiftKey ? 10 : 2;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setDivider(Math.max(0, divPct - step));
     else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setDivider(Math.min(100, divPct + step));
@@ -209,12 +227,14 @@ export function createViewer(active: () => boolean): Viewer {
       stage.style.height = `${h}px`;
       before.src = url;
       stage.hidden = false;
+      cancelAnimationFrame(sweep);
       setDivider(50);
       requestAnimationFrame(fit);
     },
     setResult(image) {
       drawToCanvas(after, image);
     },
+    reveal,
     setMode(m) {
       mode = m;
       if (held == null) stage.dataset.mode = m;

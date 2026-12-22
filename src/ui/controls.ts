@@ -1,4 +1,4 @@
-import type { DeblurParams } from '../engine/types';
+import type { ClassicMethod, DeblurParams } from '../engine/types';
 import { matchReadout, sliderFromStrength, strengthFromSlider, type StudioState } from '../app/state';
 import { isDefaultSettings } from '../app/settings';
 import { drawDial, bindDial } from './dial';
@@ -68,6 +68,10 @@ export interface ControlsCallbacks {
 /** The left panel's engine controls. Writes go out through callbacks; `render` reflects state back. */
 export function createControls(cb: ControlsCallbacks) {
   const kindSeg = byId('kindSeg'), methodSeg = byId('methodSeg');
+  const engineSeg = byId('engineSeg'), scaleSeg = byId('scaleSeg');
+  const groups = { neural: byId('neuralF'), classic: [byId('kernelBlk'), byId('solverF'), byId('benchBlk')] };
+  /** What "Classical" returns to. */
+  let lastClassic: ClassicMethod = 'rl';
   const size = byId('size', HTMLInputElement), sizeN = byId('sizeN', HTMLInputElement);
   const angle = byId('angle', HTMLInputElement), angleN = byId('angleN', HTMLInputElement);
   const str = byId('str', HTMLInputElement), iters = byId('iters', HTMLInputElement), sharpen = byId('sharpen', HTMLInputElement);
@@ -84,6 +88,8 @@ export function createControls(cb: ControlsCallbacks) {
 
   bindSegment(kindSeg, (v) => cb.onParams({ kind: v as DeblurParams['kind'] }));
   bindSegment(methodSeg, (v) => cb.onParams({ method: v as DeblurParams['method'] }));
+  bindSegment(engineSeg, (v) => cb.onParams({ method: v === 'neural' ? 'neural' : lastClassic }));
+  bindSegment(scaleSeg, (v) => cb.onParams({ scale: +v }));
   size.addEventListener('input', () => cb.onParams({ size: +size.value }));
   angle.addEventListener('input', () => cb.onParams({ angle: +angle.value }));
   str.addEventListener('input', () => cb.onParams({ strength: strengthFromSlider(+str.value) }));
@@ -106,7 +112,13 @@ export function createControls(cb: ControlsCallbacks) {
     const p = s.params;
     current = p;
     setSegment(kindSeg, p.kind);
-    setSegment(methodSeg, p.method);
+    const neural = p.method === 'neural';
+    if (p.method !== 'neural') lastClassic = p.method;
+    setSegment(engineSeg, neural ? 'neural' : 'classic');
+    setSegment(methodSeg, lastClassic);
+    setSegment(scaleSeg, String(p.scale));
+    groups.neural.hidden = !neural;
+    for (const el of groups.classic) el.hidden = neural;
     setIfIdle(size, p.size);
     setIfIdle(angle, p.angle);
     setIfIdle(sizeN, p.size);

@@ -1,0 +1,19 @@
+Lucid's neural engine uses the following third-party work.
+
+Weights (models/nafnet64)
+  NAFNet-64 trained by the UniMotionDeblur project on GoPro, HIDE, REDS, RSBlur, LOLBlur, RealBlur-J
+  and RealBlur-R. Apache License 2.0 (APACHE-2.0.txt).
+  X. Mao, H. Song, H. Wang, J. Wang, Q. Li, Y. Wang, "DeepRFTv3: Deep Residual Fourier Convolution
+  for Unified Image Deblurring", arXiv:2610.12941, 2026.
+  https://huggingface.co/XintianMao1997/UniMotionDeblur
+  Taken from the conversion published by "deblurring is solved" (N. Alutis, E. Chistov, D. Vatolin,
+  arXiv:2612.10878), https://huggingface.co/Illaitar/dbis
+  Changes: tensors renamed and folded into neighbouring layers by that conversion; here rounded to
+  8 bits per output channel, split into files and described by ONNX graphs (tools/build_model.py).
+
+Network architecture
+  NAFNet: L. Chen, X. Chu, X. Zhang, J. Sun, "Simple Baselines for Image Restoration", ECCV 2022.
+  MIT License, Copyright (c) 2022 megvii-model. https://github.com/megvii-research/NAFNet
+
+Runtime
+  ONNX Runtime Web, MIT License, Copyright (c) Microsoft Corporation (ONNXRUNTIME-LICENSE.txt).

@@ -16,7 +16,8 @@ export function parseReport(text: string): ParsedReport {
     return { ok: false, error: 'This file is not valid JSON.' };
   }
   if (!isObj(data) || typeof data.schemaVersion !== 'number') return { ok: false, error: 'This is not a Lucid report (no schemaVersion).' };
-  if (data.schemaVersion !== SCHEMA_VERSION) return { ok: false, error: `Unsupported report schema version ${data.schemaVersion}.` };
+  // Version 1 recorded the same hashes, so older reports verify the same way.
+  if (data.schemaVersion !== 1 && data.schemaVersion !== SCHEMA_VERSION) return { ok: false, error: `Unsupported report schema version ${data.schemaVersion}.` };
   const { original, enhanced } = data;
   if (!isObj(original) || !isSha256Hex(original.sha256)) return { ok: false, error: 'The report has no valid original SHA-256.' };
   if (!isObj(enhanced) || !isSha256Hex(enhanced.sha256)) return { ok: false, error: 'The report has no valid enhanced SHA-256.' };

@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lucid — Deblur photographs</title>
-<meta name="description" content="Reverse motion and focus blur in photographs, entirely in the browser.">
-<meta name="theme-color" content="#141414">
+<meta name="description" content="Deblur photographs with real motion blur. A neural network runs in your browser and your photos stay on your device.">
+<meta name="theme-color" content="#1a1a1a">
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
@@ -13,91 +13,69 @@
 
 <header class="top">
   <a class="logo" href="#/"><i aria-hidden="true"></i>Lucid</a>
-  <nav><a href="#method">Method</a><a href="#samples">Samples</a><a href="#engines">Engines</a></nav>
-  <a class="b solid s" id="topCta" href="#/studio">Open studio</a>
+  <a class="b" id="topCta" href="#/studio">Open studio</a>
 </header>
 
 <!-- ═════ SITE ═════ -->
 <main id="site">
-  <section class="hero wrap">
-    <h1>Motion blur is math.<br><span>So is undoing it.</span></h1>
-    <div class="meta mono">
-      <div><b>3</b>engines</div><div><b>Auto</b>blur detection</div><div><b>Local</b>nothing uploaded</div>
-    </div>
-    <div class="intro">
-      <p>Lucid reverses motion and focus blur in photographs. Drop in a frame, let it measure the blur, and pull the detail back out.</p>
-      <div class="row"><a class="b solid" href="#/studio">Deblur an image</a><a class="b line" href="#samples">See samples</a></div>
-    </div>
-  </section>
-
-  <figure class="fig">
-    <div class="cmp" id="heroCmp">
-      <img src="/samples/police_blur.jpg" alt="Police car photographed with motion blur">
-      <img class="after" src="/samples/police_restored.jpg" alt="The same photograph after deblurring">
-      <span class="bar"></span><span class="lab l mono">Blurred</span><span class="lab r mono">Restored</span>
-    </div>
-    <figcaption class="mono"><span>Fig. 1 — Sofia, 26 px horizontal motion blur</span><span>Richardson–Lucy, 60 iterations · drag to compare</span></figcaption>
-  </figure>
-
-  <section class="sec" id="method">
-    <div class="sec-h"><span class="mono">Method</span><h2>Measure the blur, then divide it out.</h2></div>
-    <div class="steps">
-      <div class="step"><div class="n">01</div><h3>Detect</h3><p>Lucid reads the direction and length of the smear from the image's own gradients.</p></div>
-      <div class="step"><div class="n">02</div><h3>Tune</h3><p>Nudge length and angle while the preview re-renders. The right values snap into focus.</p></div>
-      <div class="step"><div class="n">03</div><h3>Compare</h3><p>Wipe between before and after at pixel level, keep every pass, export the best one.</p></div>
+  <svg class="defs" aria-hidden="true"><filter id="smear" x="-20%" width="140%"><feGaussianBlur stdDeviation="13 0"/></filter><filter id="smearS" x="-20%" width="140%"><feGaussianBlur stdDeviation="6 0"/></filter></svg>
+  <!-- The headline is set twice, smeared on the blurred photograph and sharp on the restored one, so the wipe restores both. -->
+  <section class="hero" id="hero">
+    <div class="layer"><img src="/samples/street_blur.jpg" alt="People walking past a shop front, blurred by motion"><p class="head smear" aria-hidden="true"><span>Motion blur,</span> <span>undone.</span></p></div>
+    <div class="layer after"><img src="/samples/street_restored.jpg" alt="The same photograph, restored"><h1 class="head" id="headline"><span>Motion blur,</span> <span>undone.</span></h1></div>
+    <span class="line" aria-hidden="true"></span>
+    <div class="track" id="heroCmp"></div>
+    <div class="start">
+      <div><button class="b big" type="button" data-pick>Open a photo</button><p>It never leaves your device.</p></div>
+      <a class="try" href="#/studio" data-sample="street">Try this one</a>
     </div>
   </section>
 
-  <section class="sec" id="samples">
-    <div class="sec-h"><span class="mono">Samples</span><h2>Three photographs, three kinds of blur.</h2></div>
-    <div class="samples">
-      <a class="shot big" href="#/studio" data-sample="police"><img src="/samples/police_blur.jpg" alt="Blurred police car"><span class="cap mono"><span>Moving vehicle</span><em>Motion · 26 px · 4°</em></span></a>
-      <div class="col">
-        <a class="shot sm" href="#/studio" data-sample="sign"><img src="/samples/sign_blur.jpg" alt="Out-of-focus street sign"><span class="cap mono"><span>Missed focus</span><em>Gaussian · σ 4 px</em></span></a>
-        <a class="shot sm" href="#/studio" data-sample="cafe"><img src="/samples/cafe_blur.jpg" alt="Storefront with camera shake"><span class="cap mono"><span>Camera shake</span><em>Motion · 16 px · 40°</em></span></a>
-      </div>
-    </div>
+  <section class="tiles" aria-label="Samples">
+    <a class="tile" href="#/studio" data-sample="menu" style="--ar:670/760"><img src="/samples/menu_blur.jpg" alt=""><img class="after" src="/samples/menu_restored.jpg" alt="Menu board at night, blurred on one side and restored on the other"><span class="line" aria-hidden="true"></span><span class="cap">Shaky hand</span></a>
+    <a class="tile" href="#/studio" data-sample="police" style="--ar:1920/1227"><img src="/samples/police_blur.jpg" alt=""><img class="after" src="/samples/police_restored.jpg" alt="Police car, blurred on one side and restored on the other"><span class="line" aria-hidden="true"></span><span class="cap">Fast car, blur added</span></a>
   </section>
 
-  <section class="sec" id="engines">
-    <div class="sec-h"><span class="mono">Engines</span><h2>Pick the solver that fits the frame.</h2></div>
-    <div class="engines">
-      <div class="eng"><h3>Wiener</h3><code>F = H*·G / (|H|² + K)</code><p>One-shot inverse filter. The quickest way to find the right blur settings.</p><span class="mono">Instant</span></div>
-      <div class="eng"><h3>Richardson–Lucy</h3><code>x ← x · H*(y / Hx)</code><p>Iterative refinement. The cleanest detail on well-exposed frames.</p><span class="mono">Seconds</span></div>
-      <div class="eng"><h3>Tikhonov</h3><code>min ‖Hx − y‖² + λ‖∇x‖²</code><p>Smoothness-regularised. Holds together on noisy or compressed footage.</p><span class="mono">Instant</span></div>
-    </div>
-  </section>
-
-  <a class="closing" href="#/studio"><span>Open the studio</span><svg viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
-  <footer class="foot mono"><span>Lucid · runs entirely on this machine</span><span>Sample photographs: Wikimedia Commons, CC0 · <a href="samples/CREDITS.txt">credits</a></span></footer>
+  <button class="closing" type="button" data-pick>Drop a photo anywhere.</button>
+  <footer class="foot"><a href="https://github.com/k6w/lucid#how-it-works">How it works</a><a href="https://github.com/k6w/lucid#what-it-cannot-do">Limits</a><a href="models/NOTICE.txt">Model</a><a href="samples/CREDITS.txt">Photo credits</a></footer>
 </main>
 
 <!-- ═════ STUDIO ═════ -->
-<main id="studio" hidden>
+<main id="studio" class="blank" hidden>
   <aside class="panel">
     <div class="blk">
+      <div class="mono"><span>Engine</span><button class="sb flat" id="resetSettings" type="button" title="Put the blur length, noise, iterations and sharpen settings back to their defaults">Reset</button></div>
+      <div class="seg" id="engineSeg" aria-label="Engine"><button data-v="neural" class="on" title="For camera shake and moving subjects">Neural</button><button data-v="classic" title="For one straight, even smear or missed focus">Classical</button></div>
+      <div id="neuralF">
+        <div class="f"><span class="lbl" id="scaleLbl">Blur length</span><div class="seg fit" id="scaleSeg" aria-labelledby="scaleLbl" title="Pick a longer one if the result still looks smeared"><button data-v="0" class="on">Auto</button><button data-v="1">Short</button><button data-v="0.7">Medium</button><button data-v="0.5">Long</button><button data-v="0.35">Very long</button></div></div>
+        <p class="help">Check small text and faces against the original.</p>
+      </div>
+    </div>
+    <div class="blk" id="kernelBlk" hidden>
       <div class="mono"><span>Blur kernel</span><span id="src">Manual</span></div>
       <div class="kern">
         <canvas id="dial" width="208" height="208" title="Drag, or use the arrow keys, to set the angle"></canvas>
         <dl class="read"><dt>Type</dt><dd id="rType">Motion</dd><dt>Size</dt><dd id="rSize">15 px</dd><dt>Angle</dt><dd id="rAngle">0°</dd><dt>Match</dt><dd id="rConf">—</dd></dl>
       </div>
-      <p class="note" id="noBlur" hidden>No clear blur found, so the image is shown as it is. If you can see blur, set its type, size and angle by hand.</p>
+      <p class="note" id="noBlur" hidden>No clear blur found. If you see some, set it by hand.</p>
       <div class="f" style="margin-top:18px"><div class="seg" id="kindSeg" aria-label="Blur type"><button data-v="motion" class="on">Motion</button><button data-v="gaussian">Focus</button></div></div>
       <div class="f"><label>Size<input id="sizeN" type="number" min="0.5" max="150" step="0.5"></label><input type="range" id="size" aria-label="Size" min="1" max="100" step="0.5" value="15"></div>
       <div class="f" id="angF"><label>Angle<input id="angleN" type="number" min="-90" max="90" step="1"></label><input type="range" id="angle" aria-label="Angle" min="-90" max="90" step="1" value="0"></div>
       <div class="f"><button class="sb w" id="auto" disabled><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Detect blur</button></div>
     </div>
     <div class="blk">
-      <div class="mono"><span>Engine</span><button class="sb flat" id="resetSettings" type="button" title="Put the engine, noise, iterations and sharpen settings back to their defaults">Reset</button></div>
-      <div class="seg" id="methodSeg" aria-label="Engine"><button data-v="wiener" class="on">Wiener</button><button data-v="rl">R–Lucy</button><button data-v="tikhonov">Tikhonov</button></div>
-      <div class="f" id="strF"><label for="str">Noise suppression<output id="strO"></output></label><input type="range" id="str" min="-5" max="0" step="0.05" value="-2"></div>
-      <div class="f" id="itF" hidden><label for="iters">Iterations<output id="itO"></output></label><input type="range" id="iters" min="5" max="150" step="1" value="30"></div>
+      <div id="solverF" hidden>
+        <div class="mono"><span>Solver</span></div>
+        <div class="seg" id="methodSeg" aria-label="Solver"><button data-v="wiener">Wiener</button><button data-v="rl" class="on">R–Lucy</button><button data-v="tikhonov">Tikhonov</button></div>
+        <div class="f" id="strF"><label for="str">Noise suppression<output id="strO"></output></label><input type="range" id="str" min="-5" max="0" step="0.05" value="-2"></div>
+        <div class="f" id="itF"><label for="iters">Iterations<output id="itO"></output></label><input type="range" id="iters" min="5" max="150" step="1" value="30"></div>
+      </div>
       <div class="f"><label for="sharpen">Sharpen<output id="shO"></output></label><input type="range" id="sharpen" min="0" max="200" step="5" value="0"></div>
     </div>
     <div class="panel-slot" id="panelSlot"></div>
-    <div class="blk" style="border-bottom:0">
+    <div class="blk" id="benchBlk" style="border-bottom:0" hidden>
       <div class="mono"><span>Test bench</span></div>
-      <button class="sb w flat" id="sim" style="justify-content:flex-start;padding:0" disabled title="Applies the current kernel to this image so you can practise recovering it">Apply this blur to the image</button>
+      <button class="sb w flat" id="sim" style="justify-content:flex-start;padding:0" disabled title="Applies the current kernel to this image so you can practise recovering it">Blur this image</button>
     </div>
     <div class="end">
       <label class="tog"><span>Live preview</span><input type="checkbox" id="live" checked><i></i></label>
@@ -138,17 +116,16 @@
       <div class="hud" id="hud" hidden><span id="hDim"></span><span class="st" id="hState" role="status"></span></div>
       <div class="empty" id="empty"><div class="in">
         <div class="dropline">
-          <h2>Drop a blurred image</h2>
-          <p>or paste one from the clipboard. PNG, JPEG, WebP, BMP, TIFF. It stays on this device.</p>
-          <button class="sb go" id="pick" style="padding:0 18px">Choose a file</button>
+          <h2>Drop a photo</h2>
+          <button class="sb go" id="pick" type="button" data-pick>Open a photo</button>
           <p class="opening" id="opening" role="status" hidden></p>
         </div>
-        <div class="mono">Or start from a sample</div>
         <div class="sthumbs">
-          <button data-sample="police"><img src="/samples/police_thumb.jpg" alt=""><span>Motion</span></button>
-          <button data-sample="sign"><img src="/samples/sign_thumb.jpg" alt=""><span>Focus</span></button>
-          <button data-sample="cafe"><img src="/samples/cafe_thumb.jpg" alt=""><span>Shake</span></button>
+          <button data-sample="street"><img src="/samples/street_thumb.jpg" alt=""><span>Street</span></button>
+          <button data-sample="menu"><img src="/samples/menu_thumb.jpg" alt=""><span>Night menu</span></button>
+          <button data-sample="police"><img src="/samples/police_thumb.jpg" alt=""><span>Police car</span></button>
         </div>
+        <p class="size">First use downloads about 100&nbsp;MB.</p>
       </div></div>
     </div>
     <div class="film" id="film"></div>
@@ -159,7 +136,6 @@
 <dialog class="keys" id="keys" aria-labelledby="keysTitle">
   <div class="keys-head"><h2 id="keysTitle">Keyboard shortcuts</h2><button class="sb flat" id="keysClose" type="button">Close</button></div>
   <dl id="keysList"></dl>
-  <p class="keys-foot">Shortcuts work in the studio while no text field has focus.</p>
 </dialog>
 
 <div id="toast" role="status"></div>

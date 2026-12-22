@@ -15,31 +15,34 @@ export async function fetchSample(name: SampleName): Promise<File> {
   return new File([await res.blob()], `${name}.jpg`, { type: 'image/jpeg' });
 }
 
-/** Every way an image can come in: file picker, drag-drop onto the viewer, paste anywhere, sample links. */
+/** Every way an image can come in: file picker, drop or paste anywhere, sample links. */
 export function bindImageLoading(cb: LoadingCallbacks): void {
   const input = byId('file', HTMLInputElement);
-  const view = byId('view');
 
-  for (const id of ['pick', 'replace']) byId(id).addEventListener('click', () => input.click());
+  for (const el of [...all('[data-pick]'), byId('replace')]) el.addEventListener('click', () => input.click());
   input.addEventListener('change', () => {
     const f = input.files?.[0];
     if (f) cb.onFile(f);
     input.value = '';
   });
 
-  for (const type of ['dragenter', 'dragover'] as const)
-    view.addEventListener(type, (e) => {
-      e.preventDefault();
-      view.classList.add('over');
-    });
-  for (const type of ['dragleave', 'drop'] as const)
-    view.addEventListener(type, (e) => {
-      e.preventDefault();
-      view.classList.remove('over');
-    });
-  view.addEventListener('drop', (e) => {
+  // Dialogs have drop zones of their own.
+  const elsewhere = (e: DragEvent) => e.target instanceof Element && !!e.target.closest('dialog');
+  const over = (on: boolean) => document.body.classList.toggle('over', on);
+  window.addEventListener('dragover', (e) => {
+    if (elsewhere(e) || !e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault();
+    over(true);
+  });
+  // No related target: the drag left the window.
+  window.addEventListener('dragleave', (e) => !e.relatedTarget && over(false));
+  window.addEventListener('drop', (e) => {
+    over(false);
+    if (elsewhere(e)) return;
     const f = e.dataTransfer?.files[0];
-    if (f) cb.onFile(f);
+    if (!f) return;
+    e.preventDefault();
+    cb.onFile(f);
   });
 
   window.addEventListener('paste', (e) => {

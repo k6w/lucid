@@ -1,8 +1,7 @@
 /* Region select. Sizes on the stage use var(--inv) (1 / zoom, set by the viewer) so strokes and handles stay constant on screen. */
-.rg-tool[aria-pressed=true]{background:var(--ctl2);color:var(--accent)}
+.rg-tool[aria-pressed=true]{background:var(--ctl2);color:#fff}
 
-.rg-block .mono .sb{height:22px;padding:0 6px;font:inherit;letter-spacing:inherit;text-transform:inherit;margin-right:-6px}
-.rg-hint{color:var(--tx2);font-size:12px;line-height:1.45;margin:-4px 0 0;min-height:2.9em}
+.rg-hint{color:var(--tx2);font-size:12.5px}
 .rg-fields{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
 .rg-fields input:disabled{opacity:.35}
 

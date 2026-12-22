@@ -11,6 +11,7 @@ export { estimateBlur } from './estimate';
 export { blurImage, deblurImage } from './pipeline';
 export { makePsf } from './psf';
 export type * from './types';
+export { AUTO_SCALE, DEFAULT_PARAMS, NEURAL_SCALES } from './types';
 
 /** Engine running on the calling thread (no worker). Blocks while it computes. */
 export function createLocalEngine(): Engine {

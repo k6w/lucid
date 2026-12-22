@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { deblurImage } from '../../src/engine/pipeline';
 import { DEFAULT_PARAMS, type DeblurParams } from '../../src/engine/types';
 import { createEngineWith, type WorkerLike } from '../../src/worker/client';
-import { serveEngine } from '../../src/worker/host';
+import { serveEngine, type Restore } from '../../src/worker/host';
 import type { Port } from '../../src/worker/protocol';
 import { rgbaFixture, rgbDiff } from './helpers';
 
@@ -10,7 +10,7 @@ import { rgbaFixture, rgbDiff } from './helpers';
  * Node has no Web Worker, so the client talks to the real host over an in-process channel
  * that behaves like postMessage: structured clone with transfer, delivered on a later task.
  */
-function fakeWorker(): WorkerLike {
+function fakeWorker(restore?: Restore): WorkerLike {
   let dead = false;
   const deliver = (target: Port, message: unknown, transfer: Transferable[] = []) => {
     if (dead) return;
@@ -26,16 +26,16 @@ function fakeWorker(): WorkerLike {
       dead = true;
     },
   };
-  serveEngine(host);
+  serveEngine(host, restore);
   return worker;
 }
 
 const image = rgbaFixture('estimate_input');
-const params: DeblurParams = { ...DEFAULT_PARAMS, size: 9, angle: 30 };
+const params: DeblurParams = { ...DEFAULT_PARAMS, method: 'wiener', size: 9, angle: 30 };
 
 describe('worker engine client', () => {
   it('returns the same pixels as the engine run directly, and leaves the input usable', async () => {
-    const engine = createEngineWith(fakeWorker, { maxWorkers: 1 });
+    const engine = createEngineWith(() => fakeWorker(), { maxWorkers: 1 });
     const got = await engine.deblur(image, params);
     expect(image.data.byteLength).toBe(image.width * image.height * 4);
     expect(rgbDiff(got, await deblurImage(image, params)).max).toBe(0);
@@ -58,7 +58,7 @@ describe('worker engine client', () => {
   });
 
   it('blur and estimate go through the worker', async () => {
-    const engine = createEngineWith(fakeWorker, { maxWorkers: 1 });
+    const engine = createEngineWith(() => fakeWorker(), { maxWorkers: 1 });
     const blurred = await engine.blur(image, { kind: 'gaussian', size: 2, angle: 0 });
     expect([blurred.width, blurred.height]).toEqual([image.width, image.height]);
     const e = await engine.estimate(image);
@@ -67,7 +67,7 @@ describe('worker engine client', () => {
   });
 
   it('aborting rejects with AbortError at once and a newer request runs promptly', async () => {
-    const engine = createEngineWith(fakeWorker, { maxWorkers: 1 });
+    const engine = createEngineWith(() => fakeWorker(), { maxWorkers: 1 });
     const ac = new AbortController();
     let progressed = 0;
     // a long job: 400 RL iterations on 240 x 160, several seconds
@@ -89,7 +89,7 @@ describe('worker engine client', () => {
   });
 
   it('rejects immediately for an already-aborted signal', async () => {
-    const engine = createEngineWith(fakeWorker, { maxWorkers: 1 });
+    const engine = createEngineWith(() => fakeWorker(), { maxWorkers: 1 });
     const ac = new AbortController();
     ac.abort();
     await expect(engine.deblur(image, params, { signal: ac.signal })).rejects.toMatchObject({ name: 'AbortError' });
@@ -98,10 +98,34 @@ describe('worker engine client', () => {
   });
 
   it('passes engine errors through and rejects pending work on dispose', async () => {
-    const engine = createEngineWith(fakeWorker, { maxWorkers: 1 });
+    const engine = createEngineWith(() => fakeWorker(), { maxWorkers: 1 });
     await expect(engine.deblur(image, params, { region: { x: 1000, y: 0, width: 5, height: 5 } })).rejects.toThrow(RangeError);
     const pendingJob = engine.deblur(image, { ...params, method: 'rl', iterations: 5 });
     engine.dispose();
     await expect(pendingJob).rejects.toThrow('disposed');
+  });
+
+  it('sends neural work to its own worker, started on first use, and relays phases and info', async () => {
+    const seen: string[] = [];
+    let spawns = 0;
+    const spawnNeural = () => {
+      spawns++;
+      return fakeWorker(async (img, _p, o, base) => {
+        o.onPhase?.({ phase: 'measure', fraction: 0.5 });
+        o.onInfo?.({ scale: 0.7, backend: 'wasm', model: base });
+        return img;
+      });
+    };
+    const engine = createEngineWith(() => fakeWorker(), { maxWorkers: 1, spawnNeural, base: 'https://x.test/lucid/' });
+    await engine.deblur(image, params);
+    expect(spawns).toBe(0);
+    const out = await engine.deblur(image, { ...params, method: 'neural' }, {
+      onPhase: (p) => seen.push(p.phase),
+      onInfo: (i) => seen.push(`${i.scale} ${i.model}`),
+    });
+    expect(rgbDiff(out, image).max).toBe(0);
+    expect(spawns).toBe(1);
+    expect(seen).toEqual(['measure', '0.7 https://x.test/lucid/']);
+    engine.dispose();
   });
 });

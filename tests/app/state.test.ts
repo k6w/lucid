@@ -22,8 +22,10 @@ describe('param helpers', () => {
   });
 
   it('formats labels', () => {
-    expect(kernelDetail({ ...DEFAULT_PARAMS, size: 26, angle: 4 })).toBe('26px 4°');
-    expect(kernelDetail({ ...DEFAULT_PARAMS, kind: 'gaussian', size: 4 })).toBe('σ 4px');
+    expect(kernelDetail({ ...DEFAULT_PARAMS, method: 'rl', size: 26, angle: 4 })).toBe('26px 4°');
+    expect(kernelDetail(DEFAULT_PARAMS)).toBe('Auto blur');
+    expect(kernelDetail(DEFAULT_PARAMS, { scale: 0.5, backend: 'webgpu', model: 'm' })).toBe('Long blur');
+    expect(kernelDetail({ ...DEFAULT_PARAMS, method: 'rl', kind: 'gaussian', size: 4 })).toBe('σ 4px');
     expect(formatMs(340.2)).toBe('340 ms');
     expect(formatMs(2345)).toBe('2.3 s');
     expect(exportName('car.photo.jpg')).toBe('lucid-car.photo.png');

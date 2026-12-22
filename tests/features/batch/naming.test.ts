@@ -43,19 +43,28 @@ describe('clampRegion', () => {
   });
 });
 
+const CLASSIC = { ...DEFAULT_PARAMS, method: 'wiener' as const };
+
 describe('manifest and summary', () => {
   it('builds a manifest with settings, region and files', () => {
-    const m = buildManifest(DEFAULT_PARAMS, { x: 1, y: 2, width: 3, height: 4 },
-      [{ file: 'frame-000030.png', source: 'clip.webm', frameTime: 1.0166, frameIndex: 30, width: 3, height: 4, region: { x: 1, y: 2, width: 3, height: 4 }, settings: DEFAULT_PARAMS, ms: 12 }],
+    const m = buildManifest(CLASSIC, { x: 1, y: 2, width: 3, height: 4 },
+      [{ file: 'frame-000030.png', source: 'clip.webm', frameTime: 1.0166, frameIndex: 30, width: 3, height: 4, region: { x: 1, y: 2, width: 3, height: 4 }, settings: CLASSIC, ms: 12 }],
       [{ source: 'bad.jpg', error: 'decode failed' }], new Date('2026-12-08T10:00:00Z'));
     expect(m.createdAt).toBe('2026-12-08T10:00:00.000Z');
-    expect(m.settings).toEqual(DEFAULT_PARAMS);
-    expect(m.settings).not.toBe(DEFAULT_PARAMS);
+    expect(m.settings).toEqual(CLASSIC);
+    expect(m.settings).not.toBe(CLASSIC);
     expect(JSON.parse(JSON.stringify(m)).files[0].frameTime).toBe(1.0166);
   });
 
+  it('records no kernel for the neural engine', () => {
+    const m = buildManifest(DEFAULT_PARAMS, null, []);
+    expect(m.settings).toEqual({ method: 'neural', scale: 0, sharpen: 0 });
+    expect(settingsSummary(DEFAULT_PARAMS, null)).toBe('Neural, Auto blur length, whole frame');
+    expect(settingsSummary({ ...DEFAULT_PARAMS, scale: 0.35, sharpen: 10 }, null)).toBe('Neural, Very long blur length, sharpen 10%, whole frame');
+  });
+
   it('summarises settings on one line', () => {
-    expect(settingsSummary(DEFAULT_PARAMS, null)).toBe('Motion 15 px at 0°, Wiener 0.01, whole frame');
+    expect(settingsSummary(CLASSIC, null)).toBe('Motion 15 px at 0°, Wiener 0.01, whole frame');
     expect(settingsSummary({ ...DEFAULT_PARAMS, kind: 'gaussian', size: 2.5, method: 'rl', iterations: 40, sharpen: 20 }, { x: 4, y: 5, width: 100, height: 80 }))
       .toBe('Gaussian σ 2.5 px, Richardson–Lucy, 40 iterations, sharpen 20%, region 100 × 80 at 4, 5');
   });

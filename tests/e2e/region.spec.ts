@@ -1,4 +1,4 @@
-import { expect, hudStatus, loadSample, pixelStats, test, uploadFile, useWiener, type Page, type Rect } from './helpers';
+import { expect, hudStatus, loadSample, openClassicalStudio, pixelStats, sample, test, uploadFile, useWiener, type Page, type Rect } from './helpers';
 
 /** Drags a box over the image with the real mouse, from/to fractions of the displayed image. */
 async function drawRegion(page: Page, from: [number, number], to: [number, number]): Promise<void> {
@@ -26,7 +26,7 @@ test.describe('region', () => {
     await expect.poll(() => hudStatus(page).textContent(), { timeout: 30_000 }).toMatch(/^Preview · /);
 
     await drawRegion(page, [0.3, 0.3], [0.6, 0.6]);
-    await expect(page.getByText(/Deblurring this \d+ × \d+ px area only/)).toBeVisible();
+    await expect(page.getByLabel('Width')).toBeVisible();
     const region = await regionFields(page);
     expect(region.width).toBeGreaterThan(300);
     expect(region.height).toBeGreaterThan(200);
@@ -48,14 +48,14 @@ test.describe('region', () => {
 
     // Escape on the page clears the region and shows the whole frame again.
     await page.keyboard.press('Escape');
-    await expect(page.getByText('Drag on the image to draw a box.')).toBeVisible();
+    await expect(page.getByText('Drag on the photo.')).toBeVisible();
     await expect(page.getByLabel('Width', { exact: true })).toBeDisabled();
     await expect.poll(async () => (await pixelStats(page, region)).outside, { timeout: 30_000 }).toBeGreaterThan(1);
   });
 
   test('Escape does not clear the region while a dialog is open', async ({ page }) => {
-    await page.goto('/#/studio');
-    await uploadFile(page, 'police.jpg');
+    await openClassicalStudio(page);
+    await uploadFile(page, sample('police.jpg'));
     await expect(hudStatus(page)).toHaveText('No clear blur found', { timeout: 60_000 });
     await drawRegion(page, [0.2, 0.2], [0.5, 0.5]);
     const region = await regionFields(page);
@@ -77,8 +77,8 @@ test.describe('region', () => {
   // Regression: the Batch dialog let Escape reach the region's window-level key handler, so closing
   // it also cleared the region.
   test('Escape that closes the Batch dialog does not clear the region', async ({ page }) => {
-    await page.goto('/#/studio');
-    await uploadFile(page, 'police.jpg');
+    await openClassicalStudio(page);
+    await uploadFile(page, sample('police.jpg'));
     await expect(hudStatus(page)).toHaveText('No clear blur found', { timeout: 60_000 });
     await drawRegion(page, [0.2, 0.2], [0.5, 0.5]);
     const region = await regionFields(page);

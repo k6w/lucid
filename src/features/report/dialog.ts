@@ -3,6 +3,7 @@ import { downloadBlob } from '../../ui/image-io';
 import { buildBundle, saveText } from './bundle';
 import { parseReport, verifyFile, type VerifyOutcome } from './verify';
 import type { ReportData } from './model';
+import { kernelDetail, METHOD_LABEL } from '../../app/state';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text?: string): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
@@ -20,10 +21,11 @@ function field(label: string, control: HTMLInputElement | HTMLTextAreaElement | 
   return wrap;
 }
 
-const METHODS = { wiener: 'Wiener', rl: 'Richardson-Lucy', tikhonov: 'Tikhonov' } as const;
 const describe = (r: RenderRecord, i: number, n: number): string => {
   const t = new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  return `#${i + 1} ${i === n - 1 ? '(latest) ' : ''}${METHODS[r.params.method]}, ${r.params.kind} ${r.params.size}px${r.region ? ', region' : ''}, ${t}`;
+  const p = r.params;
+  const how = p.method === 'neural' ? kernelDetail(p, r.neural) : `${p.kind} ${p.size}px`;
+  return `#${i + 1} ${i === n - 1 ? '(latest) ' : ''}${METHOD_LABEL[p.method]}, ${how}${r.region ? ', region' : ''}, ${t}`;
 };
 
 export interface ReportDialog {
@@ -50,7 +52,7 @@ export function createReportDialog(app: AppContext): ReportDialog {
   const ref = el('input', { type: 'text', autocomplete: 'off' });
   const operator = el('input', { type: 'text', autocomplete: 'off' });
   const notes = el('textarea', { rows: '3' });
-  const privacy = el('p', { class: 'rp-hint' }, 'Optional. Nothing typed here is stored or sent anywhere; it only goes into the exported files.');
+  const privacy = el('p', { class: 'rp-hint' }, 'Optional. Saved only in the files you export.');
   const actions = el('div', { class: 'rp-actions' });
   const btnHtml = el('button', { type: 'button', class: 'sb go' }, 'Download report (HTML)');
   const btnJson = el('button', { type: 'button', class: 'sb' }, 'Download data (JSON)');
@@ -90,11 +92,11 @@ export function createReportDialog(app: AppContext): ReportDialog {
   const ver = el('div', { class: 'rp-pane', role: 'tabpanel', hidden: '' });
   const drop = el('label', { class: 'rp-drop' });
   const pick = el('input', { type: 'file', multiple: '', accept: '.json,application/json,image/*' });
-  drop.append(el('span', {}, 'Drop the report JSON and an image here, or choose files'), pick);
+  drop.append(el('span', {}, 'Drop the report JSON and an image'), pick);
   const slotReport = el('p', { class: 'rp-slot mono' }, 'Report JSON: none');
   const slotImage = el('p', { class: 'rp-slot mono' }, 'Image: none');
   const result = el('div', { class: 'rp-result', role: 'status', 'aria-live': 'polite' });
-  const verHint = el('p', { class: 'rp-hint' }, 'To check the enhanced image, use the exact PNG saved with "Enhanced image (PNG)" on the Export tab. Re-exporting from the studio can produce different bytes.');
+  const verHint = el('p', { class: 'rp-hint' }, 'Use the PNG saved from the Export tab.');
   ver.append(verHint, drop, slotReport, slotImage, result);
 
   let report: ReportData | null = null;

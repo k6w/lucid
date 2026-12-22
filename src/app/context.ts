@@ -1,4 +1,4 @@
-import type { DeblurParams, Engine, Rect, RgbaImage } from '../engine/types';
+import type { DeblurParams, Engine, NeuralInfo, Rect, RgbaImage } from '../engine/types';
 
 /** The image currently open in the studio. */
 export interface LoadedImage {
@@ -14,6 +14,8 @@ export interface RenderRecord {
   params: DeblurParams;
   region: Rect | null;
   result: RgbaImage;
+  /** How the neural engine ran; absent for the classical solvers. */
+  neural?: NeuralInfo;
   /** Milliseconds the engine took. */
   elapsedMs: number;
   /** ISO timestamp. */

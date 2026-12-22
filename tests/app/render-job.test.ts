@@ -169,7 +169,7 @@ describe('live preview during a full render', () => {
 describe('low-confidence detection', () => {
   it('a sharp image keeps its kernel, renders nothing and says so', async () => {
     const { session, engine, status } = setup({ confidence: 0.05, size: 3, angle: 80 });
-    session.setParams({ size: 20, angle: 10 });
+    session.setParams({ method: 'wiener', size: 20, angle: 10 });
     await session.openImage(file(), 'sharp.jpg');
     const s = session.store.get();
     expect(engine.estimate).toHaveBeenCalledOnce();
@@ -184,6 +184,7 @@ describe('low-confidence detection', () => {
 
   it('engine-only changes stay idle; setting the blur by hand renders again', async () => {
     const { session, engine } = setup({ confidence: 0.1 });
+    session.setParams({ method: 'wiener' });
     await session.openImage(file(), 'sharp.jpg');
     session.setParams({ method: 'tikhonov' });
     session.setLive(true);
@@ -198,6 +199,7 @@ describe('low-confidence detection', () => {
 
   it('confidence at the threshold is applied as usual', async () => {
     const { session, engine } = setup({ confidence: 0.2 });
+    session.setParams({ method: 'wiener' });
     await session.openImage(file(), 'a.jpg');
     expect(session.store.get().noBlur).toBe(false);
     expect(session.store.get().source).toBe('Detected');
@@ -206,12 +208,12 @@ describe('low-confidence detection', () => {
 });
 
 describe('reset settings', () => {
-  it('restores engine defaults and keeps the kernel', async () => {
+  it('restores the defaults and keeps the engine and the kernel', async () => {
     const { session } = setup();
     session.setParams({ method: 'rl', iterations: 90, sharpen: 40, strength: 0.1, size: 33, angle: -20 });
     session.resetSettings();
     expect(session.store.get().params).toEqual({
-      kind: 'motion', size: 33, angle: -20, method: 'wiener', strength: 0.01, iterations: 30, sharpen: 0,
+      kind: 'motion', size: 33, angle: -20, method: 'rl', scale: 0, strength: 0.01, iterations: 30, sharpen: 0,
     });
   });
 });

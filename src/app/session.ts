@@ -1,8 +1,8 @@
-import { DEFAULT_PARAMS, type DeblurOptions, type DeblurParams, type Engine, type Rect, type RgbaImage } from '../engine/types';
+import { DEFAULT_PARAMS, type DeblurOptions, type DeblurParams, type Engine, type EnginePhase, type NeuralInfo, type Rect, type RgbaImage } from '../engine/types';
 import type { AppEvents, LoadedImage, RenderRecord } from './context';
 import { createEmitter, createStore, type Emitter, type Store } from './store';
 import {
-  clamp, compositeRegion, formatMs, HISTORY_LIMIT, initialState, normaliseParams, PREVIEW_DEBOUNCE_MS, PREVIEW_MAX_SIDE,
+  clamp, compositeRegion, formatMs, NEURAL_PREVIEW_MAX_SIDE, SCALE_LABEL, HISTORY_LIMIT, initialState, normaliseParams, PREVIEW_DEBOUNCE_MS, PREVIEW_MAX_SIDE,
   shouldApplyEstimate, TEST_BENCH_NOISE, touchesKernel, type ParamSource, type StudioState, type ViewMode,
 } from './state';
 
@@ -31,7 +31,7 @@ export interface Session {
   render(preview: boolean): Promise<void>;
   /** Stops a running full-quality render; the result on screen stays as it was. Returns whether one was running. */
   cancelRender(): boolean;
-  /** Puts the engine settings (not the kernel) back to their defaults. */
+  /** Puts the engine settings (not the engine choice or the kernel) back to their defaults. */
   resetSettings(): void;
   applyTestBlur(): Promise<void>;
   selectRecord(id: string): void;
@@ -44,6 +44,12 @@ const isAbort = (e: unknown, signal?: AbortSignal) => signal?.aborted || (e inst
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const sameParams = (a: DeblurParams, b: DeblurParams) =>
   (Object.keys(a) as (keyof DeblurParams)[]).every((k) => Object.is(a[k], b[k]));
+
+/** Status line for the steps before the network runs. The download happens once, then it is cached. */
+function phaseText({ phase, fraction }: EnginePhase): string {
+  if (phase === 'download') return `Downloading the model, once ${Math.round(clamp(fraction, 0, 1) * 100)}%`;
+  return phase === 'prepare' ? 'Starting the engine' : 'Measuring the blur';
+}
 
 let seq = 0;
 const newId = () => `r${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -63,6 +69,11 @@ export function createSession(deps: SessionDeps): Session {
   let loadSeq = 0;
   /** Settings changed while a full render ran; preview them once it ends. */
   let previewAfterJob = false;
+  /** The kernel belongs to the open image: measured, set by hand or part of a preset. */
+  let kernelKnown = false;
+
+  /** The neural engine never measures a kernel, so the classical ones have to before they start. */
+  const needsKernel = () => !kernelKnown && store.get().params.method !== 'neural';
 
   const cancelPending = () => {
     previewAfterJob = false;
@@ -75,14 +86,18 @@ export function createSession(deps: SessionDeps): Session {
   const schedulePreview = () => {
     const s = store.get();
     // With no clear blur found, the image stays untouched until the user sets a kernel.
-    if (!s.image || !s.live || s.noBlur) return;
+    // The neural engine does not use a kernel, so a missing one does not stop it.
+    if (!s.image || !s.live || (s.noBlur && s.params.method !== 'neural')) return;
     // A preview would abort the running full render; hold it until the render ends.
     if (s.job) {
       previewAfterJob = true;
       return;
     }
     clearTimeout(timer);
-    timer = setTimeout(() => void render(true), debounceMs);
+    // While a kernel is being measured, its own preview follows.
+    timer = setTimeout(() => {
+      if (!store.get().detecting || !needsKernel()) void render(true);
+    }, debounceMs);
   };
 
   /** Applies params; returns whether anything changed. */
@@ -94,7 +109,10 @@ export function createSession(deps: SessionDeps): Session {
     const next: Partial<StudioState> = { params };
     if (source !== undefined) Object.assign(next, { source, confidence });
     else if (kernelChange) Object.assign(next, { source: 'Manual', confidence: null });
-    if (kernelChange || source !== undefined) next.noBlur = false;
+    if (kernelChange || source !== undefined) {
+      next.noBlur = false;
+      kernelKnown = true;
+    }
     const changed = !sameParams(params, s.params);
     store.set(next);
     if (changed) events.emit('params:changed', params);
@@ -102,7 +120,16 @@ export function createSession(deps: SessionDeps): Session {
   }
 
   function setParams(patch: Partial<DeblurParams>, source?: ParamSource) {
-    if (applyParams(patch, source)) schedulePreview();
+    if (!applyParams(patch, source)) return;
+    const s = store.get();
+    if (patch.method && patch.method !== 'neural' && s.noBlur && s.live && !s.job) {
+      // Back to an image the classical engines leave alone: drop the neural result from the screen.
+      cancelPending();
+      store.set({ shown: null });
+      status('No clear blur found');
+      return;
+    }
+    schedulePreview();
   }
 
   function setRegion(region: Rect | null) {
@@ -140,8 +167,13 @@ export function createSession(deps: SessionDeps): Session {
     store.set({ image, history: [], shown: null, mode: 'split', detecting: false, noBlur: false });
     status('');
     events.emit('image:loaded', image);
+    kernelKnown = false;
     if (preset) {
       applyParams(preset, 'Sample');
+      kernelKnown = 'size' in preset;
+      await render(true);
+    } else if (store.get().params.method === 'neural') {
+      store.set({ source: 'Manual', confidence: null });
       await render(true);
     } else {
       await detect();
@@ -155,27 +187,43 @@ export function createSession(deps: SessionDeps): Session {
   }
 
   async function detect() {
-    const { image, region } = store.get();
-    if (!image) return;
+    if (await measureKernel()) await render(true);
+  }
+
+  /** Estimates the kernel and applies it. False when there is nothing to render with it. */
+  async function measureKernel(): Promise<boolean> {
+    const { image, region, params: before } = store.get();
+    if (!image) return false;
     store.set({ detecting: true });
     status('Measuring blur', true);
     try {
       const est = await engine.estimate(image.pixels, region ? { region } : {});
-      if (store.get().image !== image) return;
+      if (store.get().image !== image) return false;
+      if (store.get().params.method === 'neural') {
+        if (!renderCtl) status('');
+        return false;
+      }
+      // A kernel set by hand in the meantime wins.
+      const { kind, size, angle } = store.get().params;
+      if (kind !== before.kind || size !== before.size || angle !== before.angle) return true;
       if (!shouldApplyEstimate(est.confidence)) {
         // A sharp (or unreadable) image: keep the kernel the user had, show the image as it is.
         cancelPending();
+        kernelKnown = true;
         store.set({ source: 'No blur', confidence: clamp(est.confidence, 0, 1), noBlur: true, shown: null });
         status('No clear blur found');
-        return;
+        return false;
       }
       applyParams({ kind: est.kind, size: est.size, angle: est.angle }, 'Detected', est.confidence);
-      await render(true);
+      return true;
     } catch (e) {
       if (store.get().image === image) {
+        // Do not try again on every change; the kernel can be set by hand.
+        kernelKnown = true;
         toast(`Detection failed. ${message(e)}`, 'error');
         status('');
       }
+      return false;
     } finally {
       // A newer image may have started its own detection; leave its flag alone.
       if (store.get().image === image) store.set({ detecting: false });
@@ -183,18 +231,46 @@ export function createSession(deps: SessionDeps): Session {
   }
 
   async function render(preview: boolean) {
-    const { image, params, region } = store.get();
-    if (!image) return;
+    if (!store.get().image) return;
     cancelPending();
     const ctl = (renderCtl = new AbortController());
     const { signal } = ctl;
-    const label = preview ? 'Preview' : 'Rendering';
-    status(label, true);
-    const t0 = now();
+    let t0 = now();
     if (!preview) store.set({ job: { fraction: 0, startedAt: t0 } });
+    if (needsKernel()) {
+      const measured = await measureKernel();
+      if (signal.aborted) return;
+      if (!measured) {
+        renderCtl = null;
+        status('');
+        endJob();
+        return;
+      }
+      t0 = now();
+      if (!preview) store.set({ job: { fraction: 0, startedAt: t0 } });
+    }
+    const { image, params, region } = store.get();
+    if (!image) return;
+    const label = preview ? 'Preview' : 'Rendering';
+    const neural = params.method === 'neural';
+    let info: NeuralInfo | undefined;
+    status(label, true);
+    let loaded = false;
     // A region is already a crop at full resolution, so it skips the preview downscale.
     const options: DeblurOptions = {
       signal,
+      onPhase: (p) => {
+        if (signal.aborted) return;
+        // Downloading and starting the engine happen once; they say nothing about how long a render takes.
+        if (!loaded && (p.phase === 'measure' || p.phase === 'restore')) {
+          loaded = true;
+          t0 = now();
+        }
+        if (p.phase !== 'restore') return status(phaseText(p), true);
+        const job = store.get().job;
+        if (!preview && job && renderCtl === ctl && p.fraction === 0) store.set({ job: { ...job, startedAt: now() } });
+      },
+      onInfo: (i) => (info = i),
       onProgress: (f) => {
         if (signal.aborted) return;
         const fraction = clamp(Number.isFinite(f) ? f : 0, 0, 1);
@@ -205,7 +281,7 @@ export function createSession(deps: SessionDeps): Session {
       },
     };
     if (region) options.region = region;
-    else if (preview) options.maxSide = PREVIEW_MAX_SIDE;
+    else if (preview) options.maxSide = neural ? NEURAL_PREVIEW_MAX_SIDE : PREVIEW_MAX_SIDE;
     try {
       let result = await engine.deblur(image.pixels, params, options);
       if (signal.aborted || store.get().image !== image) return;
@@ -213,19 +289,20 @@ export function createSession(deps: SessionDeps): Session {
       const elapsedMs = now() - t0;
       const mode = store.get().mode === 'orig' ? 'split' : store.get().mode;
       if (preview) {
-        store.set({ shown: { image: result, preview: true, recordId: null }, mode, noBlur: false });
+        store.set({ shown: { image: result, preview: true, recordId: null, neural: info }, mode, noBlur: neural && store.get().noBlur });
       } else {
-        const record: RenderRecord = { id: newId(), params, region, result, elapsedMs, createdAt: new Date().toISOString() };
+        const record: RenderRecord = { id: newId(), params, region, result, neural: info, elapsedMs, createdAt: new Date().toISOString() };
         store.set({
           history: [...store.get().history, record].slice(-HISTORY_LIMIT),
-          shown: { image: result, preview: false, recordId: record.id },
+          shown: { image: result, preview: false, recordId: record.id, neural: info },
           mode,
           job: null,
-          noBlur: false,
+          noBlur: neural && store.get().noBlur,
         });
         events.emit('render:done', record);
       }
-      status(`${preview ? 'Preview' : 'Full quality'} · ${formatMs(elapsedMs)}`);
+      const how = info ? ` · ${SCALE_LABEL[info.scale] ?? 'Reduced'} blur` : '';
+      status(`${preview ? 'Preview' : 'Full quality'}${how} · ${formatMs(elapsedMs)}`);
     } catch (e) {
       if (isAbort(e, signal)) return;
       toast(`Render failed. ${message(e)}`, 'error');
@@ -273,13 +350,13 @@ export function createSession(deps: SessionDeps): Session {
   }
 
   function resetSettings() {
-    const { method, strength, iterations, sharpen } = DEFAULT_PARAMS;
-    setParams({ method, strength, iterations, sharpen });
+    const { scale, strength, iterations, sharpen } = DEFAULT_PARAMS;
+    setParams({ scale, strength, iterations, sharpen });
   }
 
   function selectRecord(id: string) {
     const r = findRecord(id);
-    if (r) store.set({ shown: { image: r.result, preview: false, recordId: r.id }, mode: 'split' });
+    if (r) store.set({ shown: { image: r.result, preview: false, recordId: r.id, neural: r.neural }, mode: 'split' });
   }
 
   async function reuseRecord(id: string) {

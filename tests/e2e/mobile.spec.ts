@@ -1,10 +1,10 @@
-import { expect, hudStatus, test, uploadFile } from './helpers';
+import { expect, hudStatus, openClassicalStudio, sample, test, uploadFile } from './helpers';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 test('narrow viewport: studio is usable and the More menu works', async ({ page }) => {
-  await page.goto('/#/studio');
-  await uploadFile(page, 'police.jpg');
+  await openClassicalStudio(page);
+  await uploadFile(page, sample('police.jpg'));
   await expect(hudStatus(page)).toHaveText('No clear blur found', { timeout: 60_000 });
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
