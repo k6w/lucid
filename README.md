@@ -95,7 +95,20 @@ A photograph $y$ with one uniform blur is the sharp scene $x$ convolved with a k
 
 ## Performance
 
-@@PERF@@
+Measured in Chromium on an Apple M3 with other programs running, after the model has been downloaded. Preview times include measuring the blur.
+
+| Neural engine | Preview | Full resolution |
+|---|---|---|
+| GPU, 670 × 760 | about 10 s | |
+| GPU, 1920 × 1227 | about 16 s | about 30 s |
+| CPU, 670 × 760 | 30 to 60 s | |
+
+Time grows with the number of pixels. Selecting a region is the quickest way to work on a large photo.
+
+| Classical engine, 1920 × 1227 | Preview | Full resolution |
+|---|---|---|
+| Wiener, Tikhonov | under 0.2 s | about 0.5 to 1 s |
+| Richardson–Lucy, 30 iterations | about 2 s | 15 to 25 s |
 
 ## Run it locally
 
