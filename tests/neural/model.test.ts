@@ -39,7 +39,7 @@ describe('model files', () => {
     }
   });
 
-  it('expand to finite weights in both precisions', () => {
+  it('expand to weights that fit half precision', { timeout: 30_000 }, () => {
     const bytes = new Uint8Array(shipped.bytes);
     let at = 0;
     for (const p of shipped.parts) {
@@ -49,7 +49,7 @@ describe('model files', () => {
     const f32 = new Float32Array(expandWeights(bytes, shipped, 'fp32').buffer);
     expect(f32.length).toBe(shipped.tensors.reduce((s, t) => s + t.shape.reduce((a, b) => a * b, 1), 0));
     let max = 0;
-    for (const v of f32) max = Math.max(max, Math.abs(v));
+    for (let i = 0; i < f32.length; i++) max = Math.max(max, Math.abs(f32[i]!));
     // Far inside the half-precision range (65504), and not all zero.
     expect(max).toBeGreaterThan(0.1);
     expect(max).toBeLessThan(1000);

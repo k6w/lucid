@@ -192,7 +192,7 @@ export function createSession(deps: SessionDeps): Session {
 
   /** Estimates the kernel and applies it. False when there is nothing to render with it. */
   async function measureKernel(): Promise<boolean> {
-    const { image, region } = store.get();
+    const { image, region, params: before } = store.get();
     if (!image) return false;
     store.set({ detecting: true });
     status('Measuring blur', true);
@@ -203,6 +203,9 @@ export function createSession(deps: SessionDeps): Session {
         if (!renderCtl) status('');
         return false;
       }
+      // A kernel set by hand in the meantime wins.
+      const { kind, size, angle } = store.get().params;
+      if (kind !== before.kind || size !== before.size || angle !== before.angle) return true;
       if (!shouldApplyEstimate(est.confidence)) {
         // A sharp (or unreadable) image: keep the kernel the user had, show the image as it is.
         cancelPending();
@@ -230,19 +233,29 @@ export function createSession(deps: SessionDeps): Session {
   async function render(preview: boolean) {
     if (!store.get().image) return;
     cancelPending();
-    if (needsKernel() && !(await measureKernel())) return;
-    const { image, params, region } = store.get();
-    if (!image) return;
-    cancelPending();
     const ctl = (renderCtl = new AbortController());
     const { signal } = ctl;
+    let t0 = now();
+    if (!preview) store.set({ job: { fraction: 0, startedAt: t0 } });
+    if (needsKernel()) {
+      const measured = await measureKernel();
+      if (signal.aborted) return;
+      if (!measured) {
+        renderCtl = null;
+        status('');
+        endJob();
+        return;
+      }
+      t0 = now();
+      if (!preview) store.set({ job: { fraction: 0, startedAt: t0 } });
+    }
+    const { image, params, region } = store.get();
+    if (!image) return;
     const label = preview ? 'Preview' : 'Rendering';
     const neural = params.method === 'neural';
     let info: NeuralInfo | undefined;
     status(label, true);
-    let t0 = now();
     let loaded = false;
-    if (!preview) store.set({ job: { fraction: 0, startedAt: t0 } });
     // A region is already a crop at full resolution, so it skips the preview downscale.
     const options: DeblurOptions = {
       signal,

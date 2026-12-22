@@ -280,4 +280,34 @@ describe('session: neural engine', () => {
     expect(session.store.get().history[0]?.elapsedMs).toBe(10_000);
     expect(started.at(-1)).toBe(64_000); // time left goes by tiles, which begin here
   });
+
+  /** Live preview off, Classical chosen, and a measurement that waits for `finish`. */
+  async function measuring() {
+    let finish!: () => void;
+    const parts = setup({ estimate: () => new Promise((r) => (finish = () => r({ kind: 'motion', size: 12, angle: 30, confidence: 0.8 }))) });
+    parts.session.setLive(false);
+    await parts.session.openImage(file(), 'a.jpg');
+    parts.session.setParams({ method: 'wiener' });
+    const render = parts.session.render(false);
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    return { ...parts, render, finish: () => finish() };
+  }
+
+  it('can cancel a full render while it still measures the kernel', async () => {
+    const { session, render, finish } = await measuring();
+    expect(session.store.get().job).not.toBeNull();
+    expect(session.cancelRender()).toBe(true);
+    finish();
+    await render;
+    expect(session.store.get()).toMatchObject({ history: [], job: null });
+  });
+
+  it('keeps a kernel set by hand while measuring', async () => {
+    const { session, render, finish } = await measuring();
+    session.setParams({ size: 40 });
+    finish();
+    await render;
+    expect(session.store.get().history[0]?.params.size).toBe(40);
+    expect(session.store.get().source).toBe('Manual');
+  });
 });
